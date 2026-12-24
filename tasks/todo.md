@@ -16,7 +16,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: the web app builds and shows API status; CI runs lint, types, tests and a dependency scan.
   - Verify: `pnpm -r build`; run the CI steps locally.
   - Files: `apps/web/`, `pnpm-workspace.yaml`, `.github/workflows/ci.yml`
-- [ ] **3. Tenant isolation** (M, depends on: 1)
+- [x] **3. Tenant isolation** (M, depends on: 1)
   - Acceptance: `TenantSession` sets the tenant per transaction; a query without a tenant returns no rows; the app role cannot bypass row-level security, and a tenant setting never leaks between pooled connections.
   - Verify: `pytest tests/isolation`.
   - Files: `api/core/db.py`, first migration, `api/identity/models.py`, isolation test helpers
