@@ -17,6 +17,7 @@ os.environ["DATABASE_URL"] = (
 os.environ["MIGRATION_DATABASE_URL"] = (
     f"postgresql+psycopg://postgres:postgres@{SERVER}/arkheaven_test"
 )
+os.environ["SUPABASE_URL"] = "http://supabase.test"
 
 from arkheaven.main import app  # noqa: E402
 

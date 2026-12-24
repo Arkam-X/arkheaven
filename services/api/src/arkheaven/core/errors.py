@@ -18,6 +18,11 @@ class AppError(Exception):
         self.message = message
 
 
+class Unauthorized(AppError):
+    status = 401
+    code = "unauthorized"
+
+
 class NotFound(AppError):
     status = 404
     code = "not_found"

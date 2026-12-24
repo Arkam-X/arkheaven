@@ -19,10 +19,14 @@ uv run uvicorn arkheaven.main:app --reload --loop asyncio:SelectorEventLoop
 In a second terminal, from the project root:
 
 ```powershell
+copy apps/web/.env.example apps/web/.env.local
 corepack pnpm --filter web dev
 ```
 
-Open http://localhost:3000 for the web app and http://localhost:8000/healthz for the API.
+Put the publishable key from `npx supabase status` in `apps/web/.env.local`.
+
+Open http://localhost:3000 and log in with any email address. Local emails are not really sent:
+they arrive in the test mailbox at http://localhost:54324.
 
 ## Run the tests
 

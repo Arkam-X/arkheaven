@@ -20,7 +20,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: `TenantSession` sets the tenant per transaction; a query without a tenant returns no rows; the app role cannot bypass row-level security, and a tenant setting never leaks between pooled connections.
   - Verify: `pytest tests/isolation`.
   - Files: `api/core/db.py`, first migration, `api/identity/models.py`, isolation test helpers
-- [ ] **4. Login and workspace** (M, depends on: 2, 3)
+- [x] **4. Login and workspace** (M, depends on: 2, 3)
   - Acceptance: email login works locally and Google login is configurable; first login creates one workspace even if requests race; expired or forged tokens get 401.
   - Verify: API tests; log in by hand.
   - Files: `api/identity/service.py`, `api/identity/routes.py`, login page, web API client
