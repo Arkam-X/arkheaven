@@ -1,0 +1,45 @@
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from uuid import uuid4
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from arkheaven.core.db import engine
+from arkheaven.core.errors import add_error_handlers
+
+log = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(title="Arkheaven", lifespan=lifespan)
+add_error_handlers(app)
+
+
+@app.middleware("http")
+async def add_request_id(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    request.state.request_id = uuid4().hex
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request.state.request_id
+    return response
+
+
+@app.get("/healthz")
+async def healthz() -> JSONResponse:
+    try:
+        async with engine.connect() as conn:
+            await conn.execute(text("select 1"))
+    except SQLAlchemyError as exc:
+        log.warning("database check failed: %s", type(exc).__name__)
+        return JSONResponse({"status": "error", "database": "down"}, status_code=503)
+    return JSONResponse({"status": "ok", "database": "up"})
