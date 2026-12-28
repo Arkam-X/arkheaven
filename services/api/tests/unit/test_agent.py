@@ -13,6 +13,7 @@ from arkheaven.models.client import Finished, ModelError, TextDelta, ToolCall
 from arkheaven.runtime import agent
 from arkheaven.runtime.agent import MAX_MODEL_CALLS, CitationFilter, run_agent
 from arkheaven.runtime.events import ContactForm, Done, Event, Sources, Token
+from arkheaven.runtime.prompt import build_prompt
 
 pytestmark = pytest.mark.anyio
 
@@ -182,6 +183,21 @@ async def test_prompt_follows_the_settings(monkeypatch: pytest.MonkeyPatch) -> N
     for text in ("Chai {Bot}", "as brief as possible", "Hindi", "Mention {offers}."):
         assert text in system["content"]
     assert [message["content"] for message in earlier] == [f"message {n}" for n in range(5, 15)]
+
+
+@pytest.mark.parametrize(
+    ("question", "languages", "asks_for_hindi"),
+    [
+        ("नाश्ते में क्या है?", ["english", "hindi"], True),
+        ("नाश्ते में क्या है?", ["english"], False),
+        ("nashte me kya hai?", ["english", "hindi"], False),
+    ],
+)
+async def test_hindi_is_answered_in_devanagari(
+    question: str, languages: list[Any], asks_for_hindi: bool
+) -> None:
+    prompt = build_prompt(BotSettings(languages=languages), "Nothing was found.", question)
+    assert ("Devanagari" in prompt.splitlines()[-1]) == asks_for_hindi
 
 
 @pytest.mark.parametrize(

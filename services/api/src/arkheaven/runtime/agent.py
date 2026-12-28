@@ -62,7 +62,7 @@ async def _run(
     # Searching first saves a model call for most questions.
     information = sources.add(await search(question))
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": build_prompt(settings, information)},
+        {"role": "system", "content": build_prompt(settings, information, question)},
         *history[-HISTORY_LENGTH:],
         {"role": "user", "content": question},
     ]

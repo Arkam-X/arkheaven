@@ -9,6 +9,7 @@ To test a model we do not offer yet: ... answers.py openrouter MODEL_ID
 
 import asyncio
 import json
+import re
 import sys
 from getpass import getpass
 from pathlib import Path
@@ -31,6 +32,10 @@ OUTPUT = HERE / ".cache" / "answers.txt"
 PAUSE = 4  # seconds between questions, for free tiers that allow few requests a minute
 
 
+def is_hindi(text: str) -> bool:
+    return bool(re.search(r"[\u0900-\u097F]", text))
+
+
 def show(line: str) -> None:
     print(line)
     with OUTPUT.open("a", encoding="utf-8") as file:
@@ -44,7 +49,7 @@ async def main(model: Model, key: str) -> None:
     chosen += [q for q in questions if q["expected"]][::5]
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text("", encoding="utf-8")
-    declined = answered = cited = failed = tokens = 0
+    declined = answered = cited = failed = tokens = right_script = 0
 
     for path in sorted((HERE / "corpus").glob("*.md")):
         title, content = path.read_text(encoding="utf-8").split("\n", 1)
@@ -73,6 +78,7 @@ async def main(model: Model, key: str) -> None:
                     show(f"\nQ: {q['question']}\nFAILED: {error.message}")
                     await asyncio.sleep(PAUSE)
                     continue
+                right_script += is_hindi(reply) == is_hindi(q["question"])
                 if q["expected"]:
                     answered += not form
                     cited += q["expected"] in headings
@@ -89,6 +95,7 @@ async def main(model: Model, key: str) -> None:
     show(f"  cannot answer: offered the form {declined}/{unanswerable} (target 90%)")
     show(f"  can answer: replied without the form {answered}/{answerable}")
     show(f"  can answer: cited the right source {cited}/{answerable}")
+    show(f"  replied in the script of the question {right_script}/{len(chosen)}")
     show(f"  failed: {failed}, tokens used: {tokens}")
 
 
