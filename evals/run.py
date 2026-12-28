@@ -1,0 +1,100 @@
+"""Measure the app's own search on the test questions. Needs the local database and Ollama.
+
+Usage, from services/api: uv run python ../../evals/run.py
+"""
+
+import asyncio
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+from uuid import uuid4
+
+from arkheaven.bots.models import Bot
+from arkheaven.core.db import engine, tenant_session
+from arkheaven.identity.models import Tenant
+from arkheaven.knowledge.chunking import split_text
+from arkheaven.knowledge.embeddings import embed_passages, embed_query
+from arkheaven.knowledge.models import Chunk, Document
+from arkheaven.knowledge.search import find_chunks
+
+HERE = Path(__file__).parent
+
+# Lowest acceptable share of questions with a correct chunk in the results.
+TARGETS = {"hinglish": 0.75, "all sections": 0.85, "code": 0.90}
+
+
+def load_questions(name: str) -> list[dict]:
+    lines = (HERE / name).read_text(encoding="utf-8").splitlines()
+    return [question for line in lines if (question := json.loads(line))["expected"]]
+
+
+def is_correct(chunk: Chunk, question: dict) -> bool:
+    if question["kind"] in ("code", "name"):
+        return question["expected"] in chunk.text
+    return chunk.heading.endswith(f" > {question['expected']}")
+
+
+async def ask(title: str, content: str, questions: list[dict]) -> list[list[bool]]:
+    """Say which results were correct for each question. Leaves nothing in the database."""
+    pieces = split_text(title, content)
+    passages = await embed_passages([f"{piece.heading}\n{piece.text}" for piece in pieces])
+    vectors = [await embed_query(question["question"]) for question in questions]
+
+    tenant_id = uuid4()
+    async with tenant_session(tenant_id) as session:
+        session.add(Tenant(id=tenant_id, name="Eval"))
+        await session.flush()
+        bot = Bot(tenant_id=tenant_id, public_id=str(tenant_id), draft_config={})
+        session.add(bot)
+        await session.flush()
+        owner = {"tenant_id": tenant_id, "bot_id": bot.id}
+        document = Document(**owner, source_type="text", title=title, content=content)
+        session.add(document)
+        await session.flush()
+        session.add_all(
+            Chunk(**owner, document_id=document.id, **piece._asdict(), embedding=vector)
+            for piece, vector in zip(pieces, passages, strict=True)
+        )
+        await session.flush()
+
+        results = []
+        for question, vector in zip(questions, vectors, strict=True):
+            chunks = await find_chunks(session, bot.id, question["question"], vector)
+            results.append([is_correct(chunk, question) for chunk in chunks])
+        await session.rollback()
+    return results
+
+
+async def main() -> bool:
+    sections = load_questions("questions.jsonl")
+    scores: dict[str, list[list[bool]]] = defaultdict(list)
+    for path in sorted((HERE / "corpus").glob("*.md")):
+        title, content = path.read_text(encoding="utf-8").split("\n", 1)
+        questions = [q for q in sections if q["business"] == path.stem]
+        results = await ask(title.removeprefix("# "), content, questions)
+        for question, result in zip(questions, results, strict=True):
+            scores[question["kind"]].append(result)
+            scores["all sections"].append(result)
+
+    questions = load_questions("price_list_questions.jsonl")
+    price_list = (HERE / "price_list.txt").read_text(encoding="utf-8")
+    results = await ask("Price list", price_list, questions)
+    for question, result in zip(questions, results, strict=True):
+        scores[question["kind"]].append(result)
+    await engine.dispose()
+
+    passed = True
+    for kind, results in scores.items():
+        found = sum(any(result) for result in results)
+        first = sum(result[0] for result in results)
+        target = TARGETS.get(kind, 0)
+        ok = found / len(results) >= target
+        passed = passed and ok
+        note = f"target {target:.0%} {'met' if ok else 'MISSED'}" if target else ""
+        print(f"{kind:13} found {found:2}/{len(results)}  first {first:2}/{len(results)}  {note}")
+    return passed
+
+
+if __name__ == "__main__":
+    sys.exit(not asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop))

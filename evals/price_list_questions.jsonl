@@ -1,0 +1,60 @@
+{"kind": "code", "question": "gn-8780 ka rate kya hai", "expected": "GN-8780"}
+{"kind": "code", "question": "price of GX-9021", "expected": "GX-9021"}
+{"kind": "code", "question": "SL-1350 available hai?", "expected": "SL-1350"}
+{"kind": "code", "question": "do you have gn-3997 in stock", "expected": "GN-3997"}
+{"kind": "code", "question": "SR 4413 ka rate kya hai", "expected": "SR-4413"}
+{"kind": "code", "question": "price of TL-7805", "expected": "TL-7805"}
+{"kind": "code", "question": "sk-6340 available hai?", "expected": "SK-6340"}
+{"kind": "code", "question": "do you have AL-4810 in stock", "expected": "AL-4810"}
+{"kind": "code", "question": "HX-5265 ka rate kya hai", "expected": "HX-5265"}
+{"kind": "code", "question": "price of pn 2630", "expected": "PN-2630"}
+{"kind": "code", "question": "AL-1233 available hai?", "expected": "AL-1233"}
+{"kind": "code", "question": "do you have GX-4362 in stock", "expected": "GX-4362"}
+{"kind": "code", "question": "gr-5053 ka rate kya hai", "expected": "GR-5053"}
+{"kind": "code", "question": "price of BX-3625", "expected": "BX-3625"}
+{"kind": "code", "question": "TL 5304 available hai?", "expected": "TL-5304"}
+{"kind": "code", "question": "do you have bl-3648 in stock", "expected": "BL-3648"}
+{"kind": "code", "question": "KT-2294 ka rate kya hai", "expected": "KT-2294"}
+{"kind": "code", "question": "price of KN-3651", "expected": "KN-3651"}
+{"kind": "code", "question": "mn-9477 available hai?", "expected": "MN-9477"}
+{"kind": "code", "question": "do you have MN 8044 in stock", "expected": "MN-8044"}
+{"kind": "code", "question": "KK-8564 ka rate kya hai", "expected": "KK-8564"}
+{"kind": "code", "question": "price of pt-9025", "expected": "PT-9025"}
+{"kind": "code", "question": "SK-6957 available hai?", "expected": "SK-6957"}
+{"kind": "code", "question": "do you have BX-5187 in stock", "expected": "BX-5187"}
+{"kind": "code", "question": "hx 4814 ka rate kya hai", "expected": "HX-4814"}
+{"kind": "code", "question": "price of SR-6146", "expected": "SR-6146"}
+{"kind": "code", "question": "AR-8385 available hai?", "expected": "AR-8385"}
+{"kind": "code", "question": "do you have sl-9577 in stock", "expected": "SL-9577"}
+{"kind": "code", "question": "BR-8983 ka rate kya hai", "expected": "BR-8983"}
+{"kind": "code", "question": "price of SN 4525", "expected": "SN-4525"}
+{"kind": "code", "question": "dr-4268 available hai?", "expected": "DR-4268"}
+{"kind": "code", "question": "do you have DR-7559 in stock", "expected": "DR-7559"}
+{"kind": "code", "question": "SL-2099 ka rate kya hai", "expected": "SL-2099"}
+{"kind": "code", "question": "price of px-6726", "expected": "PX-6726"}
+{"kind": "code", "question": "MR 2251 available hai?", "expected": "MR-2251"}
+{"kind": "code", "question": "do you have KK-6428 in stock", "expected": "KK-6428"}
+{"kind": "code", "question": "pt-1031 ka rate kya hai", "expected": "PT-1031"}
+{"kind": "code", "question": "price of HT-4140", "expected": "HT-4140"}
+{"kind": "code", "question": "TN-7784 available hai?", "expected": "TN-7784"}
+{"kind": "code", "question": "do you have kl 1723 in stock", "expected": "KL-1723"}
+{"kind": "name", "question": "Jaquar Hacksaw blade 10 inch price", "expected": "MN-9477"}
+{"kind": "name", "question": "Dorset Tower bolt 6 inch price", "expected": "GX-4362"}
+{"kind": "name", "question": "Godrej Hacksaw blade 6 inch price", "expected": "BK-4744"}
+{"kind": "name", "question": "Taparia Hacksaw blade 8 inch price", "expected": "BK-3104"}
+{"kind": "name", "question": "Parryware Cabinet knob 3 inch price", "expected": "PX-1296"}
+{"kind": "name", "question": "Dorset Angle valve 3 inch price", "expected": "AX-5679"}
+{"kind": "name", "question": "Jaquar Cabinet knob 6 inch price", "expected": "TL-1707"}
+{"kind": "name", "question": "Godrej Brass hinge 6 inch price", "expected": "ML-9974"}
+{"kind": "name", "question": "Ebco Water tap 6 inch price", "expected": "AK-2795"}
+{"kind": "name", "question": "Parryware Tower bolt 8 inch price", "expected": "HR-1802"}
+{"kind": "name", "question": "Jaquar Door handle 8 inch price", "expected": "BR-7560"}
+{"kind": "name", "question": "Jaquar Door handle 6 inch price", "expected": "BN-2470"}
+{"kind": "name", "question": "Anchor Hacksaw blade 10 inch price", "expected": "KT-6300"}
+{"kind": "name", "question": "Dorset Paint brush 4 inch price", "expected": "SN-3401"}
+{"kind": "name", "question": "Anchor Switch board 2 inch price", "expected": "DR-7559"}
+{"kind": "name", "question": "Jaquar Shower head 4 inch price", "expected": "SN-6890"}
+{"kind": "name", "question": "Anchor Padlock 6 inch price", "expected": "SN-8547"}
+{"kind": "name", "question": "Anchor Door handle 2 inch price", "expected": "PX-2064"}
+{"kind": "name", "question": "Parryware Brass hinge 4 inch price", "expected": "SR-1968"}
+{"kind": "name", "question": "Anchor Shower head 4 inch price", "expected": "HX-9462"}

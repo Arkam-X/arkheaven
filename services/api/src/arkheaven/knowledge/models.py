@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, FetchedValue
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from arkheaven.core.db import Base
@@ -42,4 +43,6 @@ class Chunk(Base):
     document_id: Mapped[UUID]
     heading: Mapped[str]
     text: Mapped[str]
-    embedding: Mapped[list[float]] = mapped_column(Vector(DIMENSIONS))
+    # Deferred columns are used inside queries, and not loaded with the chunk.
+    embedding: Mapped[list[float]] = mapped_column(Vector(DIMENSIONS), deferred=True)
+    search: Mapped[str] = mapped_column(TSVECTOR, server_default=FetchedValue(), deferred=True)

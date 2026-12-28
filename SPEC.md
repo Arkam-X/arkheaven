@@ -118,7 +118,7 @@ The embedding model is chosen in settings and is the same for all customers. See
 - Steps: fetch -> parse -> clean -> split by headings -> embed -> index -> ready.
 - Unchanged content is skipped. New chunks replace old ones in a single transaction.
 - Every source shows its status and a readable error, and can be retried or deleted.
-- Search combines vector and keyword results using reciprocal rank fusion, always within one bot's knowledge base.
+- Search ranks by meaning, plus exact matches for words containing a digit, such as product codes. The two are combined with reciprocal rank fusion, always within one bot's knowledge. See `docs/adr/0002-search.md`.
 - Use exact vector search in V1. Knowledge bases are small, so an approximate index is unnecessary.
 
 ### 4.6 `runtime`
