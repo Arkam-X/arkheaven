@@ -61,10 +61,10 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: text and Q&A are chunked by heading and indexed by the worker under the right tenant; unchanged text is skipped; updates swap in one transaction, and failures can be retried.
   - Verify: integration tests that include a worker crash mid-job.
   - Files: `api/jobs.py`, `api/knowledge/chunking.py`, `indexing.py`, `models.py`, `service.py`, `routes.py`, migration
-- [ ] **11. Hybrid search** (S, depends on: 10)
+- [x] **11. Hybrid search** (S, depends on: 10)
   - Acceptance: vector and keyword results are fused; results only come from the bot's own knowledge; eval targets are met through the real search code.
   - Verify: unit tests; run the evals.
-  - Files: `api/knowledge/search.py`, `evals/run.py`
+  - Files: `api/knowledge/search.py`, `evals/run.py`, `docs/adr/0002-search.md`, migration
 - [ ] **12. Agent loop** (M, depends on: 8, 11)
   - Acceptance: `run_agent()` searches, calls the model, runs only permitted tools and streams events; it stops at the call, time and token limits; unsupported questions lead to the contact form.
   - Verify: unit tests with the fake provider, including a model that keeps calling tools.

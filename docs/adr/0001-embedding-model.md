@@ -27,7 +27,7 @@ Repeat runs gave the same accuracy. BGE-M3 was not tested: `embeddinggemma` met 
 
 - We wrote the questions ourselves. Replace them with real ones when we have them.
 - Hinglish passes narrowly: 22 of 28. Two more misses would fail it.
-- It covers vector search only. Keyword search is added in task 11.
+- It covers vector search only. For the full search, see [0002](0002-search.md).
 
 ## Consequences
 
