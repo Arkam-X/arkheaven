@@ -54,13 +54,7 @@ async def try_model(model: Model, key: str) -> None:
         print("  replied without searching:", text)
         return
 
-    calls = []
-    for call in finished.tool_calls:
-        function = {"name": call.name, "arguments": call.arguments}
-        item: dict[str, Any] = {"id": call.id, "type": "function", "function": function}
-        if call.extra_content:
-            item["extra_content"] = call.extra_content
-        calls.append(item)
+    calls = [call.as_message() for call in finished.tool_calls]
     messages.append({"role": "assistant", "content": text or None, "tool_calls": calls})
     for call in finished.tool_calls:
         result = "Masala chai costs Rs 35."
