@@ -1,38 +1,20 @@
 import asyncio
 import time
-from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import jwt
 import psycopg
 import pytest
+from conftest import login
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 
 from arkheaven.core.db import engine
-from arkheaven.identity import auth
 from arkheaven.identity.service import get_or_create_workspace
 
-KEY = ec.generate_private_key(ec.SECP256R1())
 OTHER_KEY = ec.generate_private_key(ec.SECP256R1())
 
-
-@pytest.fixture(autouse=True)
-def signing_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    fake = SimpleNamespace(get_signing_key_from_jwt=lambda token: KEY.public_key())
-    monkeypatch.setattr(auth, "jwks", fake)
-
-
-def login(key: ec.EllipticCurvePrivateKey = KEY, **changes: object) -> dict[str, str]:
-    claims = {
-        "sub": str(uuid4()),
-        "email": "owner@example.com",
-        "aud": "authenticated",
-        "iss": auth.ISSUER,
-        "exp": time.time() + 60,
-        **changes,
-    }
-    return {"Authorization": f"Bearer {jwt.encode(claims, key, algorithm='ES256')}"}
+pytestmark = pytest.mark.usefixtures("signing_key")
 
 
 def test_first_login_creates_a_workspace_and_keeps_it(database: None, client: TestClient) -> None:

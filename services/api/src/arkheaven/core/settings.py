@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,6 +7,10 @@ class Settings(BaseSettings):
 
     database_url: str
     supabase_url: str
+    credentials_master_key: SecretStr
+    embeddings_url: str
+    embeddings_model: str
+    embeddings_api_key: SecretStr = SecretStr("")
 
 
 settings = Settings()  # type: ignore[call-arg]  # values come from the environment

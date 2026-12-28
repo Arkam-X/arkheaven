@@ -34,11 +34,11 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: at least 50 questions with expected sources across English, Hindi, Hinglish and unanswerable; embeddinggemma and e5 compared on accuracy, memory and CPU speed; decision recorded.
   - Verify: the comparison script gives the same accuracy twice.
   - Files: `evals/questions.jsonl`, `evals/corpus/`, `evals/compare.py`, `docs/adr/0001-embedding-model.md`
-- [ ] **6. Embeddings client** (S, depends on: 5)
+- [x] **6. Embeddings client** (S, depends on: 5)
   - Acceptance: embeds queries and passages in batches through the API set in settings; works with Ollama; wrong vector sizes and provider failures give clear errors; tests use a fake.
   - Verify: `pytest -k embeddings`; one manual run against Ollama gives the same accuracy as task 5.
   - Files: `api/knowledge/embeddings.py`, `api/core/settings.py`
-- [ ] **7. Encrypted provider keys** (M, depends on: 4)
+- [x] **7. Encrypted provider keys** (M, depends on: 4)
   - Acceptance: keys are encrypted with a master key held outside the database; responses show only the last four characters; no key text appears in logs or errors.
   - Verify: tests that search logs, responses and database rows for a known key.
   - Files: `api/credentials/crypto.py`, `service.py`, `routes.py`, migration

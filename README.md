@@ -4,14 +4,15 @@ Hosted AI assistants for small businesses. See `SPEC.md` for scope and `tasks/to
 
 ## Run it locally
 
-Needs Docker, uv and Node 24.
+Needs Docker, uv, Node 24 and [Ollama](https://ollama.com).
 
 ```powershell
 npx supabase start
+ollama pull embeddinggemma
 corepack pnpm install
 
 cd services/api
-copy .env.example .env
+copy .env.example .env   # then fill in CREDENTIALS_MASTER_KEY, as explained in the file
 uv run alembic upgrade head
 uv run uvicorn arkheaven.main:app --reload --loop asyncio:SelectorEventLoop
 ```
