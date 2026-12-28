@@ -42,9 +42,9 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: keys are encrypted with a master key held outside the database; responses show only the last four characters; no key text appears in logs or errors.
   - Verify: tests that search logs, responses and database rows for a known key.
   - Files: `api/credentials/crypto.py`, `service.py`, `routes.py`, migration
-- [ ] **8. Model adapters and catalogue** (M, depends on: 7)
+- [x] **8. Model adapters and catalogue** (M, depends on: 7)
   - Acceptance: OpenAI, Gemini and OpenRouter share one `generate()` with streaming, tools and token counts; saving a key tests it first; owners see only suitable models.
-  - Verify: the same tests for each provider, using imitated replies; one real run of `scripts/try_models.py` for each provider before launch, and at least one to finish this task.
+  - Verify: the same tests for each provider, using imitated replies; one real run of `scripts/try_models.py` for each provider before launch, and at least one to finish this task. Gemini passed on 2026-12-28; OpenAI and OpenRouter still to do.
   - Files: `api/models/client.py`, `catalogue.py`, `routes.py`, `scripts/try_models.py`
 
 ### Checkpoint B

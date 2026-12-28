@@ -30,7 +30,6 @@ CATALOGUE = [
         2.50,
         "minimal",
     ),
-    Model("gemini", "gemini-3.8-flash", "Gemini 3.8 Flash", 1_048_576, 1.50, 7.50, "low"),
     Model(
         "openrouter",
         "google/gemini-3.5-flash-lite",
