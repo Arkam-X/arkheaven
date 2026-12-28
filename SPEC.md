@@ -64,7 +64,7 @@ Use the latest stable versions when the project is scaffolded, and pin them in l
 | Database, login, files | Supabase: Postgres with pgvector and pg_trgm, Auth, Storage |
 | Background jobs | Procrastinate, over a direct or session-mode connection |
 | Agent | Our own plain Python loop behind `run_agent()`; replies streamed over SSE. LangGraph is deferred. |
-| Embeddings | Open multilingual model in a separate internal process |
+| Embeddings | OpenAI-style embeddings API: `embeddinggemma` in Ollama for development, optionally a paid provider in production |
 | Import | httpx, trafilatura, pypdf, python-docx |
 | Hosting | Our AWS server, running Docker images with Docker Compose |
 | Tests | pytest, Vitest, Playwright |
@@ -74,14 +74,14 @@ Visitor site --iframe--> Hosted chat (Next.js) --+
 Owner's own app ------> REST API (bot API key) --+
 Owner -----------------> Studio (Next.js) -------+--> FastAPI --> Model provider
                                                        |  |        (owner's key)
-                                                       |  +--> Embedder
+                                                       |  +--> Embeddings API
                                                        v          ^
                                       Supabase Postgres/Storage   |
                                                        ^          |
                                                        +-- Worker-+
 ```
 
-Embeddings run once in their own process, so the API and worker do not each load the model into memory.
+The embedding model is chosen in settings and is the same for all customers. See `docs/adr/0001-embedding-model.md`.
 
 ## 4. Functional requirements
 
@@ -244,6 +244,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 - Conversations are deleted after 90 days and leads after 12 months by default. Owners can delete either sooner.
 - Deleting a bot removes its documents, chunks, conversations and leads.
 - Owners are told that messages go to the model provider they choose, and that some free provider tiers may use that content. Real visitor chats must not run on such a tier.
+- If production uses a paid embedding provider, documents and visitor questions are also sent there, and the privacy notice says so.
 - Most duties under India's DPDP rules are reported to start around 13 May 2027. Get the notices reviewed by a qualified person before public launch.
 
 ## 8. Commands
@@ -281,7 +282,6 @@ services/api/
     jobs/              Worker entry point and jobs
   migrations/
   tests/               unit/ integration/ isolation/
-services/embedder/     Internal embedding process
 evals/                 Questions and expected sources
 supabase/              Local Supabase settings
 infra/                 Production Compose file
@@ -330,7 +330,7 @@ async def publish_bot(session: TenantSession, bot_id: UUID, actor_id: UUID) -> B
 - CI makes no paid model calls. Evals that use a real model are run by hand.
 - Coverage target: 80% for `services/api`. Isolation tests must always pass.
 
-**Embedding decision:** before building `knowledge`, compare multilingual-e5 and BGE-M3 on the eval set for accuracy, memory and CPU speed. Record the choice in an ADR, because changing it later means re-indexing everything.
+**Embedding model:** any new model must pass the same eval set before use. Changing it means re-indexing everything, so settle the production model before the first real customer.
 
 ## 12. Boundaries
 

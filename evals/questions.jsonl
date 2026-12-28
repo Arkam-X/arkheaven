@@ -1,0 +1,73 @@
+{"business": "cafe", "kind": "english", "question": "What time do you close at night?", "expected": "Opening hours"}
+{"business": "cafe", "kind": "english", "question": "where can I leave my car", "expected": "Parking"}
+{"business": "cafe", "kind": "english", "question": "do you have anything without onion and garlic", "expected": "Jain food"}
+{"business": "cafe", "kind": "english", "question": "Can I bring my dog?", "expected": "Children and pets"}
+{"business": "cafe", "kind": "english", "question": "I want to feed 40 colleagues tomorrow", "expected": "Bulk and office orders"}
+{"business": "cafe", "kind": "english", "question": "can I sit and work on my laptop", "expected": "Wi-Fi and working from the cafe"}
+{"business": "cafe", "kind": "hindi", "question": "क्या आप सोमवार को खुले रहते हैं?", "expected": "Opening hours"}
+{"business": "cafe", "kind": "hindi", "question": "घर पर खाना मंगवाने का कितना चार्ज है?", "expected": "Home delivery"}
+{"business": "cafe", "kind": "hindi", "question": "क्या यहाँ अंडा मिलता है?", "expected": "Is the food vegetarian"}
+{"business": "cafe", "kind": "hindi", "question": "जन्मदिन की पार्टी के लिए जगह मिलेगी क्या?", "expected": "Birthday parties and events"}
+{"business": "cafe", "kind": "hindi", "question": "सुबह नाश्ते में क्या मिलता है?", "expected": "Breakfast menu"}
+{"business": "cafe", "kind": "hinglish", "question": "monday ko khula hai kya", "expected": "Opening hours"}
+{"business": "cafe", "kind": "hinglish", "question": "bhaiya dukan kaha pe hai", "expected": "Location and directions"}
+{"business": "cafe", "kind": "hinglish", "question": "ghar pe delivery karte ho?", "expected": "Home delivery"}
+{"business": "cafe", "kind": "hinglish", "question": "gpay chalega kya", "expected": "Payment methods"}
+{"business": "cafe", "kind": "hinglish", "question": "sabse famous kya hai aapke yaha", "expected": "Most popular items"}
+{"business": "cafe", "kind": "hinglish", "question": "bina pyaz lehsun ka khana milega", "expected": "Jain food"}
+{"business": "cafe", "kind": "hinglish", "question": "student discount hai kya", "expected": "Offers and loyalty card"}
+{"business": "cafe", "kind": "hinglish", "question": "6 logo ke liye table book karna hai", "expected": "Table booking"}
+{"business": "cafe", "kind": "hinglish", "question": "order cancel krna h paise wapas milenge?", "expected": "Cancelling an order"}
+{"business": "cafe", "kind": "hinglish", "question": "chai kitne ki hai", "expected": "Chai and coffee"}
+{"business": "clinic", "kind": "english", "question": "how much for an RCT", "expected": "Root canal treatment"}
+{"business": "clinic", "kind": "english", "question": "my tooth broke and it's 2 am, what do I do", "expected": "Dental emergencies"}
+{"business": "clinic", "kind": "english", "question": "Is cashless mediclaim accepted?", "expected": "Health insurance"}
+{"business": "clinic", "kind": "english", "question": "can I pay monthly", "expected": "Paying in instalments"}
+{"business": "clinic", "kind": "english", "question": "what can I eat after extraction", "expected": "After a tooth is removed"}
+{"business": "clinic", "kind": "english", "question": "I need to reschedule my visit", "expected": "Changing or cancelling an appointment"}
+{"business": "clinic", "kind": "hindi", "question": "डॉक्टर को दिखाने की फीस कितनी है?", "expected": "Consultation fee"}
+{"business": "clinic", "kind": "hindi", "question": "क्या रविवार को क्लिनिक खुला है?", "expected": "Clinic timings"}
+{"business": "clinic", "kind": "hindi", "question": "दाँत निकलवाने में कितना खर्च आएगा?", "expected": "Tooth removal"}
+{"business": "clinic", "kind": "hindi", "question": "बच्चों के दाँतों का इलाज होता है?", "expected": "Children's dentistry"}
+{"business": "clinic", "kind": "hindi", "question": "मैं गर्भवती हूँ, क्या इलाज करवा सकती हूँ?", "expected": "Treatment during pregnancy"}
+{"business": "clinic", "kind": "hinglish", "question": "daant me bahut dard hai abhi kya karu", "expected": "Dental emergencies"}
+{"business": "clinic", "kind": "hinglish", "question": "daant pile ho gaye hai safed karwane hai", "expected": "Teeth whitening"}
+{"business": "clinic", "kind": "hinglish", "question": "tedhe daant seedhe karne ka kitna lagega", "expected": "Braces and aligners"}
+{"business": "clinic", "kind": "hinglish", "question": "kal ka appointment milega kya", "expected": "Booking an appointment"}
+{"business": "clinic", "kind": "hinglish", "question": "kist me payment ho sakta hai?", "expected": "Paying in instalments"}
+{"business": "clinic", "kind": "hinglish", "question": "braces wale doctor kis din aate hai", "expected": "Our doctors"}
+{"business": "clinic", "kind": "hinglish", "question": "daant me keeda lag gaya hai bharwana hai", "expected": "Fillings"}
+{"business": "clinic", "kind": "hinglish", "question": "clinic kidhar hai", "expected": "Address"}
+{"business": "clinic", "kind": "hinglish", "question": "purana xray chahiye mera", "expected": "Medical records"}
+{"business": "shop", "kind": "english", "question": "my parcel arrived torn", "expected": "Damaged or wrong item"}
+{"business": "shop", "kind": "english", "question": "do you post to Dubai", "expected": "International shipping"}
+{"business": "shop", "kind": "english", "question": "will the colour bleed in the wash", "expected": "Washing and care"}
+{"business": "shop", "kind": "english", "question": "I'm between M and L, which should I get", "expected": "Size guide"}
+{"business": "shop", "kind": "english", "question": "minimum quantity for resellers", "expected": "Wholesale orders"}
+{"business": "shop", "kind": "english", "question": "when will I get my money back", "expected": "Refunds"}
+{"business": "shop", "kind": "hindi", "question": "साड़ी वापस कैसे करें?", "expected": "Returns"}
+{"business": "shop", "kind": "hindi", "question": "मेरा ऑर्डर अभी कहाँ पहुँचा है?", "expected": "Tracking an order"}
+{"business": "shop", "kind": "hindi", "question": "क्या सामान मिलने पर पैसे दे सकते हैं?", "expected": "Cash on delivery"}
+{"business": "shop", "kind": "hindi", "question": "ब्लाउज़ सिलवाने का कितना लगेगा?", "expected": "Stitching and alterations"}
+{"business": "shop", "kind": "hindi", "question": "असली सिल्क की साड़ी कितने की है?", "expected": "Silk sarees"}
+{"business": "shop", "kind": "hinglish", "question": "size chota pad gaya badal sakte hai?", "expected": "Exchanges"}
+{"business": "shop", "kind": "hinglish", "question": "cod hai kya", "expected": "Cash on delivery"}
+{"business": "shop", "kind": "hinglish", "question": "mera parcel kaha hai abhi tak nahi aaya", "expected": "Tracking an order"}
+{"business": "shop", "kind": "hinglish", "question": "koi coupon code hai?", "expected": "Discount codes"}
+{"business": "shop", "kind": "hinglish", "question": "galat saman bhej diya aapne", "expected": "Damaged or wrong item"}
+{"business": "shop", "kind": "hinglish", "question": "chadar milti hai double bed ki", "expected": "Bedsheets and home"}
+{"business": "shop", "kind": "hinglish", "question": "kal tak chahiye delhi me ho jayega?", "expected": "Express delivery"}
+{"business": "shop", "kind": "hinglish", "question": "dukaan kitne baje tak khuli rehti hai", "expected": "Store address and hours"}
+{"business": "shop", "kind": "hinglish", "question": "apna khud ka design print karwa sakte hai", "expected": "Custom designs"}
+{"business": "cafe", "kind": "unanswerable", "question": "do you sell coffee beans to take home", "expected": null}
+{"business": "cafe", "kind": "unanswerable", "question": "hookah milta hai kya", "expected": null}
+{"business": "cafe", "kind": "unanswerable", "question": "mumbai me branch hai?", "expected": null}
+{"business": "cafe", "kind": "unanswerable", "question": "क्या लाइव म्यूज़िक होता है?", "expected": null}
+{"business": "clinic", "kind": "unanswerable", "question": "do you treat migraine", "expected": null}
+{"business": "clinic", "kind": "unanswerable", "question": "aankh ka checkup hota hai kya", "expected": null}
+{"business": "clinic", "kind": "unanswerable", "question": "क्या आप नकली बाल लगाते हैं?", "expected": null}
+{"business": "clinic", "kind": "unanswerable", "question": "is Dr Joshi married", "expected": null}
+{"business": "shop", "kind": "unanswerable", "question": "do you sell shoes", "expected": null}
+{"business": "shop", "kind": "unanswerable", "question": "gold jewellery milegi kya", "expected": null}
+{"business": "shop", "kind": "unanswerable", "question": "do you rent wedding outfits", "expected": null}
+{"business": "shop", "kind": "unanswerable", "question": "क्या आपके पास बच्चों के खिलौने हैं?", "expected": null}

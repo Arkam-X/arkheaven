@@ -24,7 +24,7 @@ Scaffold -> Tenant isolation -> Login
                 |
                 +-> Credentials -> Model adapters ---+
                 +-> Bots and templates --------------+-> Agent loop -> Test chat -> Studio demo
-                +-> Embedder -> Indexing -> Search --+                    |
+                +-> Embeddings -> Indexing -> Search --+                    |
                                    |                                      v
                                    +-> Files, website import     Publish -> Limits
                                                                           |
@@ -59,7 +59,7 @@ Stop for review at each checkpoint.
 | Hinglish search is weak | High | Test in task 5. If below target, try rewriting the query into Hindi or English before search. |
 | Data leaks between tenants | High | Task 3 first; isolation tests with every new table and endpoint |
 | Website import is used to reach internal systems | High | Safe fetcher (task 16) is built and tested before the importer |
-| The embedding model needs more memory than the server has | Medium | Measure memory in task 5 before choosing |
+| The production embedding model differs from the tested one | Medium | Run the same evals on it, and choose it before the first real customer |
 | Provider "OpenAI-compatible" APIs differ | Medium | Contract tests per adapter; only tested models enter the catalogue |
 | Many business sites need JavaScript to load | Medium | Detect and explain; measure how common it is in the pilot |
 | Owners struggle to create a provider key | Medium | Step-by-step guide in setup; watch this closely in trials |
@@ -73,4 +73,5 @@ Stop for review at each checkpoint.
 | A funded platform key for free trials, with a spending limit set at the provider | Checkpoint E |
 | 15-20 real questions customers ask, in Hinglish if possible | Task 5 |
 | Supabase project and Google login setup | First deployment; local development uses Docker |
+| Choice of production embedding provider, with a key and spending limit | Checkpoint E |
 | AWS server, domain and email account | Checkpoint E, for a real website test |
