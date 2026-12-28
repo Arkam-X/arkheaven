@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
 from arkheaven.core.db import tenant_session
 from arkheaven.credentials import service
 from arkheaven.identity.routes import CurrentTenant
+from arkheaven.models.client import check_key
 
 router = APIRouter(prefix="/v1/credentials")
 
@@ -45,10 +46,10 @@ async def list_credentials(tenant_id: CurrentTenant) -> list[CredentialOut]:
 
 @router.post("", status_code=201)
 async def save_credential(body: NewCredential, tenant_id: CurrentTenant) -> CredentialOut:
+    key = body.key.get_secret_value()
+    await check_key(body.provider, key)
     async with tenant_session(tenant_id) as session:
-        credential = await service.save_key(
-            session, tenant_id, body.provider, body.key.get_secret_value()
-        )
+        credential = await service.save_key(session, tenant_id, body.provider, key)
     return CredentialOut.model_validate(credential)
 
 

@@ -1,33 +1,13 @@
 import json
 import logging
-from collections.abc import Callable
 
 import httpx2
 import pytest
+from conftest import Answer, Serve
 
 from arkheaven.knowledge.embeddings import EmbeddingError, embed_passages, embed_query
 
 pytestmark = pytest.mark.anyio
-
-Answer = Callable[[httpx2.Request], httpx2.Response]
-Serve = Callable[[Answer], list[httpx2.Request]]
-
-
-@pytest.fixture
-def serve(monkeypatch: pytest.MonkeyPatch) -> Serve:
-    """Answer HTTP calls with a function and return the list of requests it receives."""
-
-    def start(answer: Answer) -> list[httpx2.Request]:
-        requests: list[httpx2.Request] = []
-
-        async def handle(self: object, request: httpx2.Request) -> httpx2.Response:
-            requests.append(request)
-            return answer(request)
-
-        monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", handle)
-        return requests
-
-    return start
 
 
 def vectors(request: httpx2.Request) -> httpx2.Response:
