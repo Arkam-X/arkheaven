@@ -38,8 +38,13 @@ async def add_request_id(
 async def healthz() -> JSONResponse:
     try:
         async with engine.connect() as conn:
-            await conn.execute(text("select 1"))
+            bypasses_rls = await conn.scalar(
+                text("select rolsuper or rolbypassrls from pg_roles where rolname = current_user")
+            )
     except SQLAlchemyError as exc:
         log.warning("database check failed: %s", type(exc).__name__)
         return JSONResponse({"status": "error", "database": "down"}, status_code=503)
+    if bypasses_rls:
+        log.error("DATABASE_URL uses a role that ignores tenant isolation")
+        return JSONResponse({"status": "error", "database": "unsafe role"}, status_code=503)
     return JSONResponse({"status": "ok", "database": "up"})
