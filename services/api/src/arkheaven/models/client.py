@@ -6,7 +6,7 @@ all three. The few differences between them are handled here.
 
 import json
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -55,6 +55,12 @@ class ToolCall:
     # Gemini adds a signature here and requires it back on the next call.
     extra_content: dict[str, Any] | None = None
 
+    def as_message(self) -> dict[str, Any]:
+        """The call in the form the provider expects back in the conversation."""
+        function = {"name": self.name, "arguments": self.arguments}
+        message = {"id": self.id, "type": "function", "function": function}
+        return message | ({"extra_content": self.extra_content} if self.extra_content else {})
+
 
 @dataclass
 class TextDelta:
@@ -75,7 +81,8 @@ async def generate(
     messages: list[dict[str, Any]],
     tools: list[dict[str, Any]] | None = None,
     max_output_tokens: int = 1000,
-) -> AsyncIterator[TextDelta | Finished]:
+    can_use_tools: bool = True,
+) -> AsyncGenerator[TextDelta | Finished]:
     """Yield the reply as it is written, then one Finished. Raises ModelError on any failure."""
     # OpenRouter silently ignores settings a model does not list, and most list only max_tokens.
     limit = "max_tokens" if model.provider == "openrouter" else "max_completion_tokens"
@@ -89,6 +96,9 @@ async def generate(
     }
     if tools:
         body["tools"] = tools
+        # Some providers refuse earlier tool calls in the messages if the tools are left out.
+        if not can_use_tools:
+            body["tool_choice"] = "none"
 
     try:
         async with (

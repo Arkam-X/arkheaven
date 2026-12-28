@@ -7,11 +7,13 @@ import asyncio
 import json
 import sys
 from collections import defaultdict
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from arkheaven.bots.models import Bot
-from arkheaven.core.db import engine, tenant_session
+from arkheaven.core.db import TenantSession, engine, tenant_session
 from arkheaven.identity.models import Tenant
 from arkheaven.knowledge.chunking import split_text
 from arkheaven.knowledge.embeddings import embed_passages, embed_query
@@ -35,11 +37,11 @@ def is_correct(chunk: Chunk, question: dict) -> bool:
     return chunk.heading.endswith(f" > {question['expected']}")
 
 
-async def ask(title: str, content: str, questions: list[dict]) -> list[list[bool]]:
-    """Say which results were correct for each question. Leaves nothing in the database."""
+@asynccontextmanager
+async def temporary_bot(title: str, content: str) -> AsyncIterator[tuple[TenantSession, UUID]]:
+    """A bot that knows this text. Leaves nothing in the database."""
     pieces = split_text(title, content)
     passages = await embed_passages([f"{piece.heading}\n{piece.text}" for piece in pieces])
-    vectors = [await embed_query(question["question"]) for question in questions]
 
     tenant_id = uuid4()
     async with tenant_session(tenant_id) as session:
@@ -57,12 +59,18 @@ async def ask(title: str, content: str, questions: list[dict]) -> list[list[bool
             for piece, vector in zip(pieces, passages, strict=True)
         )
         await session.flush()
-
-        results = []
-        for question, vector in zip(questions, vectors, strict=True):
-            chunks = await find_chunks(session, bot.id, question["question"], vector)
-            results.append([is_correct(chunk, question) for chunk in chunks])
+        yield session, bot.id
         await session.rollback()
+
+
+async def ask(title: str, content: str, questions: list[dict]) -> list[list[bool]]:
+    """Say which results were correct for each question."""
+    results = []
+    async with temporary_bot(title, content) as (session, bot_id):
+        for question in questions:
+            vector = await embed_query(question["question"])
+            chunks = await find_chunks(session, bot_id, question["question"], vector)
+            results.append([is_correct(chunk, question) for chunk in chunks])
     return results
 
 

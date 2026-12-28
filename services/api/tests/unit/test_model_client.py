@@ -81,6 +81,14 @@ async def test_reply_length_is_limited(serve: Serve, model: Model) -> None:
     assert json.loads(requests[0].content)[name] == 50
 
 
+async def test_tools_can_be_switched_off(serve: Serve) -> None:
+    requests = serve(lambda request: text_reply("Hi"))
+    await collect(CATALOGUE[0], tools=[TOOL], can_use_tools=False)
+
+    body = json.loads(requests[0].content)
+    assert (body["tools"], body["tool_choice"]) == ([TOOL], "none")
+
+
 async def test_cut_off_reply_is_marked(serve: Serve) -> None:
     serve(
         lambda request: model_reply(
