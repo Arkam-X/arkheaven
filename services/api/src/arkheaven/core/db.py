@@ -11,6 +11,7 @@ from arkheaven.core.settings import settings
 engine = create_async_engine(
     settings.database_url,
     pool_pre_ping=True,
+    hide_parameters=True,  # keep customer data out of error messages
     connect_args={"connect_timeout": 5},
 )
 

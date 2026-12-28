@@ -7,6 +7,7 @@ class Settings(BaseSettings):
 
     database_url: str
     supabase_url: str
+    credentials_master_key: SecretStr
     embeddings_url: str
     embeddings_model: str
     embeddings_api_key: SecretStr = SecretStr("")

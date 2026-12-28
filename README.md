@@ -12,7 +12,7 @@ ollama pull embeddinggemma
 corepack pnpm install
 
 cd services/api
-copy .env.example .env
+copy .env.example .env   # then fill in CREDENTIALS_MASTER_KEY, as explained in the file
 uv run alembic upgrade head
 uv run uvicorn arkheaven.main:app --reload --loop asyncio:SelectorEventLoop
 ```
