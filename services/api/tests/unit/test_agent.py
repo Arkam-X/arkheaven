@@ -50,9 +50,6 @@ def search_call(query: str = "parking") -> ToolCall:
     return ToolCall("call-1", "search_knowledge", json.dumps({"query": query}))
 
 
-CONTACT_CALL = ToolCall("call-2", "offer_contact_form", "{}")
-
-
 async def run(
     monkeypatch: pytest.MonkeyPatch, model: FakeModel, **options: Any
 ) -> tuple[str, list[Event], list[str]]:
@@ -100,18 +97,14 @@ async def test_model_can_search_again(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "[2] Parking" in result["content"]
 
 
-@pytest.mark.parametrize(
-    ("replies", "calls"),
-    [([["Sorry, I do not know.", CONTACT_CALL]], 1), ([[CONTACT_CALL], ["Sorry."]], 2)],
-)
 async def test_unsupported_question_leads_to_the_contact_form(
-    monkeypatch: pytest.MonkeyPatch, replies: list[list[str | ToolCall]], calls: int
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    model = FakeModel(*replies)
+    model = FakeModel(["Sorry, I do not know. ", "[", "0]"])
     reply, rest, _ = await run(monkeypatch, model)
 
-    assert reply.startswith("Sorry")
-    assert rest == [ContactForm(), Done(100 * calls, 10 * calls)]
+    assert reply == "Sorry, I do not know."
+    assert rest == [ContactForm(), Done(100, 10)]
 
 
 async def test_model_that_keeps_calling_tools_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:

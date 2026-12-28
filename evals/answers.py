@@ -1,6 +1,7 @@
 """Check a real model's answers, using a key that is not saved anywhere.
 
-It asks every question the bot cannot answer and a sample of those it can.
+It asks every question the bot cannot answer and a sample of those it can, and saves the
+output in evals/.cache/answers.txt.
 
 Usage, from services/api: uv run python ../../evals/answers.py gemini
 To test a model we do not offer yet: ... answers.py openrouter MODEL_ID
@@ -26,7 +27,14 @@ from arkheaven.runtime.events import ContactForm, Done, Sources, Token
 from run import temporary_bot
 
 HERE = Path(__file__).parent
+OUTPUT = HERE / ".cache" / "answers.txt"
 PAUSE = 4  # seconds between questions, for free tiers that allow few requests a minute
+
+
+def show(line: str) -> None:
+    print(line)
+    with OUTPUT.open("a", encoding="utf-8") as file:
+        file.write(line + "\n")
 
 
 async def main(model: Model, key: str) -> None:
@@ -34,6 +42,8 @@ async def main(model: Model, key: str) -> None:
     questions = [json.loads(line) for line in lines]
     chosen = [q for q in questions if not q["expected"]]
     chosen += [q for q in questions if q["expected"]][::5]
+    OUTPUT.parent.mkdir(exist_ok=True)
+    OUTPUT.write_text("", encoding="utf-8")
     declined = answered = cited = failed = tokens = 0
 
     for path in sorted((HERE / "corpus").glob("*.md")):
@@ -60,25 +70,26 @@ async def main(model: Model, key: str) -> None:
                                 tokens += used_in + used_out
                 except AppError as error:
                     failed += 1
-                    print(f"\nFAILED: {error.message}")
+                    show(f"\nQ: {q['question']}\nFAILED: {error.message}")
+                    await asyncio.sleep(PAUSE)
                     continue
                 if q["expected"]:
                     answered += not form
                     cited += q["expected"] in headings
                 else:
                     declined += form
-                print(f"\nQ: {q['question']}\nA: {reply}")
-                print(f"   sources: {headings}  form: {form}  expected: {q['expected']}")
+                show(f"\nQ: {q['question']}\nA: {reply}")
+                show(f"   sources: {headings}  form: {form}  expected: {q['expected']}")
                 await asyncio.sleep(PAUSE)
     await engine.dispose()
 
     unanswerable = sum(not q["expected"] for q in chosen)
     answerable = len(chosen) - unanswerable
-    print(f"\n{model.id}")
-    print(f"  cannot answer: offered the form {declined}/{unanswerable} (target 90%)")
-    print(f"  can answer: replied without the form {answered}/{answerable}")
-    print(f"  can answer: cited the right source {cited}/{answerable}")
-    print(f"  failed: {failed}, tokens used: {tokens}")
+    show(f"\n{model.id}")
+    show(f"  cannot answer: offered the form {declined}/{unanswerable} (target 90%)")
+    show(f"  can answer: replied without the form {answered}/{answerable}")
+    show(f"  can answer: cited the right source {cited}/{answerable}")
+    show(f"  failed: {failed}, tokens used: {tokens}")
 
 
 if __name__ == "__main__":

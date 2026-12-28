@@ -13,12 +13,16 @@ from arkheaven.models.catalogue import Model
 from arkheaven.models.client import Finished, ModelError, ToolCall, generate
 from arkheaven.runtime.events import ContactForm, Done, Event, Sources, Token
 from arkheaven.runtime.prompt import build_prompt, describe_chunks
-from arkheaven.runtime.tools import CONTACT, SEARCH, TOOLS
+from arkheaven.runtime.tools import SEARCH, TOOLS
 
 MAX_MODEL_CALLS = 4
 MAX_SECONDS = 60
 MAX_OUTPUT_TOKENS = 1000
 HISTORY_LENGTH = 10
+
+# The model cites this number when it cannot answer. Asking it to call a tool instead was
+# unreliable: Gemini did so for only 2 of 12 such questions.
+CONTACT = 0
 
 # Already limited to one bot by the caller, so the model cannot search anyone else's knowledge.
 Search = Callable[[str], Awaitable[list[Chunk]]]
@@ -65,7 +69,6 @@ async def _run(
     citations = CitationFilter()
     done = Done(0, 0)
     replied = False
-    offer_contact = False
 
     for call_number in range(1, MAX_MODEL_CALLS + 1):
         text = ""
@@ -90,9 +93,7 @@ async def _run(
         done.output_tokens += finished.output_tokens
 
         calls = finished.tool_calls if can_use_tools else []
-        offer_contact = offer_contact or any(call.name == CONTACT for call in calls)
-        # Once it has replied, showing the form needs no further words from the model.
-        if not calls or (replied and all(call.name == CONTACT for call in calls)):
+        if not calls:
             break
         messages.append(
             {
@@ -109,14 +110,12 @@ async def _run(
         raise ModelError("unavailable")
     if cited := sources.get(citations.numbers):
         yield Sources(cited)
-    if offer_contact:
+    if CONTACT in citations.numbers:
         yield ContactForm()
     yield done
 
 
 async def _run_tool(call: ToolCall, search: Search, sources: "SourceList") -> str:
-    if call.name == CONTACT:
-        return "The form is shown below your reply. Now tell the visitor in one sentence."
     if call.name != SEARCH:
         return "There is no such tool."
     try:

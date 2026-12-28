@@ -1,9 +1,8 @@
-"""The only things a model can do besides reply. Neither changes anything outside the chat."""
+"""The only thing a model can do besides reply. It changes nothing outside the chat."""
 
 from typing import Any
 
 SEARCH = "search_knowledge"
-CONTACT = "offer_contact_form"
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -18,17 +17,6 @@ TOOLS: list[dict[str, Any]] = [
                 },
                 "required": ["query"],
             },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": CONTACT,
-            "description": (
-                "Show the visitor a form to leave their contact details. Use it when the "
-                "information does not answer their question, or they ask to talk to a person."
-            ),
-            "parameters": {"type": "object", "properties": {}},
         },
     },
 ]

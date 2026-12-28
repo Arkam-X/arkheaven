@@ -131,7 +131,7 @@ For each message:
 5. Call the model and stream the reply. Run permitted tools and repeat if needed.
 6. Save the reply, sources, version and usage, then release the lease.
 
-- V1 tools: `search_knowledge` and `offer_contact_form`. Neither can change an outside system.
+- V1 has one tool, `search_knowledge`. It cannot change an outside system. The model marks replies it cannot answer, and our code then shows the contact form.
 - Limits per run: 4 model calls, 60 seconds, 1,000 output tokens per call.
 - Prompt history: the latest 10 messages.
 - If the knowledge does not support an answer, the bot says so and offers the contact form.
