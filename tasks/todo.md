@@ -44,7 +44,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Files: `api/credentials/crypto.py`, `service.py`, `routes.py`, migration
 - [x] **8. Model adapters and catalogue** (M, depends on: 7)
   - Acceptance: OpenAI, Gemini and OpenRouter share one `generate()` with streaming, tools and token counts; saving a key tests it first; owners see only suitable models.
-  - Verify: the same tests for each provider, using imitated replies; one real run of `scripts/try_models.py` for each provider before launch, and at least one to finish this task. Gemini passed on 2026-12-28; OpenAI and OpenRouter still to do.
+  - Verify: the same tests for each provider, using imitated replies; one real run of `scripts/try_models.py` for each provider before launch, and at least one to finish this task. On 2026-12-28 Gemini passed, and OpenRouter passed with a free NVIDIA model. Still to do: OpenAI, and the two OpenRouter models we offer.
   - Files: `api/models/client.py`, `catalogue.py`, `routes.py`, `scripts/try_models.py`
 
 ### Checkpoint B
@@ -57,10 +57,10 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: create, edit and delete a draft bot; five templates prefill settings; the one-bot limit comes from entitlements.
   - Verify: `pytest -k bots`.
   - Files: `api/bots/models.py`, `service.py`, `routes.py`, `settings.py`, `templates.py`, `api/identity/limits.py`, migration
-- [ ] **10. Index typed text** (M, depends on: 6, 9)
+- [x] **10. Index typed text** (M, depends on: 6, 9)
   - Acceptance: text and Q&A are chunked by heading and indexed by the worker under the right tenant; unchanged text is skipped; updates swap in one transaction, and failures can be retried.
   - Verify: integration tests that include a worker crash mid-job.
-  - Files: `api/jobs/app.py`, `api/knowledge/chunking.py`, `indexing.py`, `routes.py`, migration
+  - Files: `api/jobs.py`, `api/knowledge/chunking.py`, `indexing.py`, `models.py`, `service.py`, `routes.py`, migration
 - [ ] **11. Hybrid search** (S, depends on: 10)
   - Acceptance: vector and keyword results are fused; results only come from the bot's own knowledge; eval targets are met through the real search code.
   - Verify: unit tests; run the evals.

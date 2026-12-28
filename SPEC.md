@@ -116,7 +116,7 @@ The embedding model is chosen in settings and is the same for all customers. See
 - Website import stays on the same domain, respects robots.txt, reads up to 50 pages, and lets the owner deselect pages before indexing.
 - Scanned PDFs and pages that need JavaScript are reported as unreadable, with advice to paste the text.
 - Steps: fetch -> parse -> clean -> split by headings -> embed -> index -> ready.
-- Unchanged content is skipped by hash. New chunks replace old ones in a single transaction.
+- Unchanged content is skipped. New chunks replace old ones in a single transaction.
 - Every source shows its status and a readable error, and can be retried or deleted.
 - Search combines vector and keyword results using reciprocal rank fusion, always within one bot's knowledge base.
 - Use exact vector search in V1. Knowledge bases are small, so an approximate index is unnecessary.
@@ -168,6 +168,7 @@ Limits are entitlements on the workspace, not `if plan == ...` checks in code.
 | Bots per workspace | 1 |
 | Imported pages | 50 |
 | Files | 10, up to 10 MB each |
+| Typed texts and Q&A per bot | 100, up to 20,000 characters each |
 | Messages per visitor session | 20 per hour |
 | Messages per IP address, per bot | 60 per hour |
 | API requests per bot API key | 60 per minute |
@@ -186,9 +187,8 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `provider_credentials` | tenant_id, provider, ciphertext, wrapped_key, last4, status |
 | `bots` | tenant_id, public_id, draft_config, live_version_id, status |
 | `bot_versions` | tenant_id, bot_id, number, config, published_at |
-| `knowledge_bases` | tenant_id, bot_id, embedding_model |
-| `documents` | tenant_id, kb_id, source_type, source_uri, content_hash, status, error |
-| `chunks` | tenant_id, kb_id, document_id, text, heading, embedding, search fields |
+| `documents` | tenant_id, bot_id, source_type, title, content, status, error, embedding_model |
+| `chunks` | tenant_id, bot_id, document_id, text, heading, embedding, search fields |
 | `conversations` | tenant_id, bot_id, visitor_id, channel, active_run_id, lease_until |
 | `messages` | tenant_id, conversation_id, role, content, sources |
 | `runs` | tenant_id, conversation_id, bot_version_id, status, error, duration |
@@ -201,7 +201,8 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 - Every table except `tenants` has a `tenant_id`; `tenants` is isolated on its own `id`.
 - Child tables use composite foreign keys that include `tenant_id`, so rows cannot link across tenants.
 - `usage_events` and `audit_logs` are append-only.
-- One bot has one knowledge base in V1. The separate table leaves room for sharing later.
+- Documents belong directly to one bot. Sharing knowledge between bots would need a new table.
+- The job queue has its own `jobs` schema. Jobs carry only IDs, never content.
 
 ## 6. API outline
 
@@ -212,7 +213,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | Models | `GET /v1/models` |
 | Bots | `GET, POST /v1/bots`; `GET, PATCH, DELETE /v1/bots/{id}` |
 | Publishing | `POST /v1/bots/{id}/publish`, `/rollback`, `/unpublish` |
-| Knowledge | `GET, POST /v1/bots/{id}/documents`; `POST /v1/bots/{id}/imports`; `DELETE /v1/documents/{id}`; `POST /v1/documents/{id}/retry` |
+| Knowledge | `GET, POST /v1/bots/{id}/documents`; `POST /v1/bots/{id}/imports`; `GET, PUT, DELETE /v1/documents/{id}`; `POST /v1/documents/{id}/retry` |
 | API keys | `GET, POST /v1/bots/{id}/api-keys`; `DELETE /v1/api-keys/{id}` |
 | Testing | `POST /v1/bots/{id}/test-messages` (uses the draft) |
 | Records | `GET /v1/bots/{id}/conversations`; `DELETE /v1/conversations/{id}`; `GET /v1/bots/{id}/leads`; `DELETE /v1/leads/{id}` |
@@ -279,7 +280,7 @@ services/api/
     identity/ credentials/ models/ bots/ knowledge/
     runtime/ leads/ channels/
     core/              Settings, database, errors, logging
-    jobs/              Worker entry point and jobs
+    jobs.py            Background job queue
   migrations/
   tests/               unit/ integration/ isolation/
 evals/                 Questions and expected sources

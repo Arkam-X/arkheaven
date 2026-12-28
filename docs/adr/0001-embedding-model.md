@@ -31,7 +31,7 @@ Repeat runs gave the same accuracy. BGE-M3 was not tested: `embeddinggemma` met 
 
 ## Consequences
 
-- Vectors from different models cannot be mixed. Changing the model means indexing every document again, so each knowledge base records the model it used.
+- Vectors from different models cannot be mixed. Changing the model means indexing every document again, so each document records the model it used.
 - With a paid provider, customers' documents and visitors' questions are sent to that provider. The privacy notice must say so.
 - If we host `embeddinggemma` in production instead, Google's Gemma terms for hosted services apply. Check them first.
 
