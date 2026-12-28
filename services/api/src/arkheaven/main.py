@@ -12,6 +12,7 @@ from arkheaven.core.db import engine
 from arkheaven.core.errors import add_error_handlers
 from arkheaven.credentials.routes import router as credentials_router
 from arkheaven.identity.routes import router as identity_router
+from arkheaven.models.routes import router as models_router
 
 log = logging.getLogger(__name__)
 
@@ -26,6 +27,7 @@ app = FastAPI(title="Arkheaven", lifespan=lifespan)
 add_error_handlers(app)
 app.include_router(identity_router)
 app.include_router(credentials_router)
+app.include_router(models_router)
 
 
 @app.middleware("http")

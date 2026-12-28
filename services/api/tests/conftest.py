@@ -1,10 +1,12 @@
 import asyncio
+import json
 import os
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from types import SimpleNamespace
 from uuid import uuid4
 
+import httpx2
 import jwt
 import psycopg
 import pytest
@@ -83,3 +85,37 @@ def login(key: ec.EllipticCurvePrivateKey = SIGNING_KEY, **changes: object) -> d
         **changes,
     }
     return {"Authorization": f"Bearer {jwt.encode(claims, key, algorithm='ES256')}"}
+
+
+Answer = Callable[[httpx2.Request], httpx2.Response]
+Serve = Callable[[Answer], list[httpx2.Request]]
+
+
+@pytest.fixture
+def serve(monkeypatch: pytest.MonkeyPatch) -> Serve:
+    """Answer the app's HTTP calls with a function. Returns the list of requests it receives."""
+
+    def start(answer: Answer) -> list[httpx2.Request]:
+        requests: list[httpx2.Request] = []
+
+        async def handle(self: object, request: httpx2.Request) -> httpx2.Response:
+            requests.append(request)
+            return answer(request)
+
+        monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", handle)
+        return requests
+
+    return start
+
+
+def model_reply(*chunks: dict[str, object], done: bool = True) -> httpx2.Response:
+    """A streamed reply in the format all our model providers use."""
+    lines = [f"data: {json.dumps(chunk)}" for chunk in chunks] + ["data: [DONE]"] * done
+    return httpx2.Response(200, text="\n\n".join(lines) + "\n\n")
+
+
+def text_reply(text: str) -> httpx2.Response:
+    return model_reply(
+        {"choices": [{"delta": {"content": text}, "finish_reason": "stop"}]},
+        {"choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 2}},
+    )

@@ -96,7 +96,7 @@ The embedding model is chosen in settings and is the same for all customers. See
 - After saving, only the last four characters are ever shown. Keys can be replaced or deleted.
 
 ### 4.3 `models`
-- The runtime calls one internal `generate()` interface. Provider details stay inside adapters.
+- The runtime calls one internal `generate()` interface. One client serves all providers, because they share the same API; it handles their differences.
 - The catalogue is a reviewed file listing provider, model ID, context size, price, and streaming and tool support.
 - Owners see only models that match a saved key and support tools and streaming.
 - An invalid key or exhausted credit shows visitors a polite unavailable message and emails the owner at most once a day.

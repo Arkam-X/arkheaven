@@ -1,8 +1,14 @@
 import pytest
-from conftest import login
+from conftest import Serve, login, text_reply
 from fastapi.testclient import TestClient
 
 pytestmark = pytest.mark.usefixtures("signing_key", "database")
+
+
+@pytest.fixture(autouse=True)
+def provider(serve: Serve) -> None:
+    """A provider that accepts every key."""
+    serve(lambda request: text_reply("Hi"))
 
 
 def test_owner_cannot_see_replace_or_delete_another_owners_key(client: TestClient) -> None:

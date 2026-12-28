@@ -1,9 +1,10 @@
 import logging
 from uuid import UUID
 
+import httpx2
 import psycopg
 import pytest
-from conftest import login
+from conftest import Serve, login, text_reply
 from cryptography.exceptions import InvalidTag
 from fastapi.testclient import TestClient
 
@@ -12,6 +13,13 @@ from arkheaven.credentials.crypto import decrypt, encrypt
 from arkheaven.credentials.service import get_key
 
 pytestmark = pytest.mark.usefixtures("signing_key", "database")
+
+
+@pytest.fixture(autouse=True)
+def provider(serve: Serve) -> None:
+    """A provider that accepts every key."""
+    serve(lambda request: text_reply("Hi"))
+
 
 SECRET = "sk-test-very-secret-value-WXYZ"
 
@@ -107,3 +115,40 @@ def test_encrypted_key_only_opens_for_its_owner_and_provider() -> None:
     for context in ("salon:openai", "cafe:gemini"):
         with pytest.raises(InvalidTag):
             decrypt(*sealed, context)
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "code"),
+    [
+        (401, {"error": {"message": "Incorrect API key provided: sk-test***WXYZ"}}, "key_rejected"),
+        (429, {"error": {"code": "insufficient_quota"}}, "no_credit"),
+        (500, {}, "model_unavailable"),
+    ],
+)
+def test_key_that_does_not_work_is_not_saved(
+    client: TestClient,
+    serve: Serve,
+    caplog: pytest.LogCaptureFixture,
+    status: int,
+    body: dict[str, object],
+    code: str,
+) -> None:
+    owner = login()
+    serve(lambda request: httpx2.Response(status, json=body))
+    response = client.post(
+        "/v1/credentials", headers=owner, json={"provider": "openai", "key": SECRET}
+    )
+
+    assert response.json()["error"]["code"] == code
+    assert client.get("/v1/credentials", headers=owner).json() == []
+    assert "WXYZ" not in response.text + caplog.text
+
+
+def test_owner_sees_only_models_their_keys_can_use(client: TestClient) -> None:
+    owner = login()
+    assert client.get("/v1/models", headers=owner).json() == []
+
+    save(client, owner)
+    models = client.get("/v1/models", headers=owner).json()
+    assert {model["provider"] for model in models} == {"openai"}
+    assert client.get("/v1/models", headers=login()).json() == []
