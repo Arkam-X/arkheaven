@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str
+    supabase_url: str
 
 
 settings = Settings()  # type: ignore[call-arg]  # values come from the environment
