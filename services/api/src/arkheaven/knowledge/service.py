@@ -1,0 +1,94 @@
+from collections.abc import Sequence
+from uuid import UUID
+
+from sqlalchemy import delete, func, select
+
+from arkheaven.bots.service import get_bot
+from arkheaven.core.db import TenantSession
+from arkheaven.core.errors import NotFound
+from arkheaven.identity.limits import LimitReached, lock_and_get_limit
+from arkheaven.knowledge.indexing import index_document
+from arkheaven.knowledge.models import Document
+
+
+async def add_document(
+    session: TenantSession,
+    tenant_id: UUID,
+    bot_id: UUID,
+    source_type: str,
+    title: str,
+    content: str,
+) -> Document:
+    await get_bot(session, bot_id)
+    limit = await lock_and_get_limit(session, "max_typed_documents")
+    count = await session.scalar(select(func.count()).where(Document.bot_id == bot_id))
+    if (count or 0) >= limit:
+        raise LimitReached(f"Your plan allows {limit} texts and answers per bot")
+
+    document = Document(
+        tenant_id=tenant_id, bot_id=bot_id, source_type=source_type, title=title, content=content
+    )
+    session.add(document)
+    await session.flush()
+    await session.refresh(document)
+    await _queue_indexing(session, document)
+    return document
+
+
+async def list_documents(session: TenantSession, bot_id: UUID) -> Sequence[Document]:
+    await get_bot(session, bot_id)
+    query = select(Document).where(Document.bot_id == bot_id).order_by(Document.created_at)
+    return (await session.scalars(query)).all()
+
+
+async def get_document(session: TenantSession, document_id: UUID, lock: bool = False) -> Document:
+    document = await session.get(Document, document_id, with_for_update=lock)
+    if document is None:
+        raise NotFound("document")
+    return document
+
+
+async def update_document(
+    session: TenantSession, document_id: UUID, title: str, content: str
+) -> Document:
+    """Save new text. The old text stays searchable until the new one is ready."""
+    document = await get_document(session, document_id, lock=True)
+    if (document.title, document.content) != (title, content):
+        document.title = title
+        document.content = content
+        document.updated_at = func.now()
+        await _start_indexing(session, document)
+    return document
+
+
+async def retry_document(session: TenantSession, document_id: UUID) -> Document:
+    document = await get_document(session, document_id, lock=True)
+    if document.status == "failed":
+        await _start_indexing(session, document)
+    return document
+
+
+async def delete_document(session: TenantSession, document_id: UUID) -> None:
+    query = delete(Document).where(Document.id == document_id).returning(Document.id)
+    if await session.scalar(query) is None:
+        raise NotFound("document")
+
+
+async def _start_indexing(session: TenantSession, document: Document) -> None:
+    document.status = "pending"
+    document.error = None
+    await session.flush()
+    await session.refresh(document)
+    await _queue_indexing(session, document)
+
+
+async def _queue_indexing(session: TenantSession, document: Document) -> None:
+    """Add the job in the caller's transaction, so the text and its job are saved together."""
+    connection = await (await session.connection()).get_raw_connection()
+    job = index_document.configure(
+        connection=connection.driver_connection,
+        # One document is indexed by one job at a time.
+        lock=str(document.id),
+        lock_mode="mutex",
+    )
+    await job.defer_async(tenant_id=str(document.tenant_id), document_id=str(document.id))

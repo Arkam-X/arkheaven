@@ -1,0 +1,45 @@
+from datetime import datetime
+from uuid import UUID
+
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import DateTime, FetchedValue
+from sqlalchemy.orm import Mapped, mapped_column
+
+from arkheaven.core.db import Base
+from arkheaven.knowledge.embeddings import DIMENSIONS
+
+
+class Document(Base):
+    """Something the owner told us. For a Q&A, the title is the question."""
+
+    __tablename__ = "documents"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, server_default=FetchedValue())
+    tenant_id: Mapped[UUID]
+    bot_id: Mapped[UUID]
+    source_type: Mapped[str]
+    title: Mapped[str]
+    content: Mapped[str]
+    status: Mapped[str] = mapped_column(default="pending")
+    error: Mapped[str | None]
+    embedding_model: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=FetchedValue()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=FetchedValue()
+    )
+
+
+class Chunk(Base):
+    """A searchable piece of a document."""
+
+    __tablename__ = "chunks"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, server_default=FetchedValue())
+    tenant_id: Mapped[UUID]
+    bot_id: Mapped[UUID]
+    document_id: Mapped[UUID]
+    heading: Mapped[str]
+    text: Mapped[str]
+    embedding: Mapped[list[float]] = mapped_column(Vector(DIMENSIONS))

@@ -17,7 +17,14 @@ uv run alembic upgrade head
 uv run uvicorn arkheaven.main:app --reload --loop asyncio:SelectorEventLoop
 ```
 
-In a second terminal, from the project root:
+In a second terminal, start the worker. It prepares owners' text for search:
+
+```powershell
+cd services/api
+uv run procrastinate --app=arkheaven.jobs.app worker
+```
+
+In a third terminal, from the project root:
 
 ```powershell
 copy apps/web/.env.example apps/web/.env.local
