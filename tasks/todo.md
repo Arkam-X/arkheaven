@@ -30,14 +30,14 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
 
 ## Phase 2: Risky parts
 
-- [ ] **5. Choose the embedding model** (M, depends on: 1)
-  - Acceptance: at least 50 questions with expected sources across English, Hindi, Hinglish and unanswerable; e5 and BGE-M3 compared on accuracy, memory and CPU speed; decision recorded.
+- [x] **5. Choose the embedding model** (M, depends on: 1)
+  - Acceptance: at least 50 questions with expected sources across English, Hindi, Hinglish and unanswerable; embeddinggemma and e5 compared on accuracy, memory and CPU speed; decision recorded.
   - Verify: the comparison script gives the same accuracy twice.
   - Files: `evals/questions.jsonl`, `evals/corpus/`, `evals/compare.py`, `docs/adr/0001-embedding-model.md`
-- [ ] **6. Embedder service** (S, depends on: 5)
-  - Acceptance: embeds queries and passages in batches; model files are pinned; reachable only on the internal network.
-  - Verify: service tests; compare output with task 5.
-  - Files: `services/embedder/main.py`, Dockerfile
+- [ ] **6. Embeddings client** (S, depends on: 5)
+  - Acceptance: embeds queries and passages in batches through the API set in settings; works with Ollama; wrong vector sizes and provider failures give clear errors; tests use a fake.
+  - Verify: `pytest -k embeddings`; one manual run against Ollama gives the same accuracy as task 5.
+  - Files: `api/knowledge/embeddings.py`, `api/core/settings.py`
 - [ ] **7. Encrypted provider keys** (M, depends on: 4)
   - Acceptance: keys are encrypted with a master key held outside the database; responses show only the last four characters; no key text appears in logs or errors.
   - Verify: tests that search logs, responses and database rows for a known key.
@@ -160,7 +160,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Verify: `pytest -k operator`; inspect the logs of a full chat.
   - Files: `api/core/cli.py`, `api/core/logging.py`
 - [ ] **31. Production images** (M, depends on: 27)
-  - Acceptance: web, API, worker and embedder start from one Compose file as non-root users; the app refuses to start with missing or default secrets; setup and upgrade steps are written down.
+  - Acceptance: web, API and worker start from one Compose file as non-root users; the app refuses to start with missing or default secrets; setup and upgrade steps are written down.
   - Verify: a clean start from the images on a different port.
   - Files: Dockerfiles, `infra/compose.prod.yml`, `docs/deploy.md`
 - [ ] **32. Full pilot check** (M, depends on: 25, 29, 30, 31)
