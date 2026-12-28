@@ -18,6 +18,9 @@ os.environ["MIGRATION_DATABASE_URL"] = (
     f"postgresql+psycopg://postgres:postgres@{SERVER}/arkheaven_test"
 )
 os.environ["SUPABASE_URL"] = "http://supabase.test"
+os.environ["EMBEDDINGS_URL"] = "http://embeddings.test/v1"
+os.environ["EMBEDDINGS_MODEL"] = "embeddinggemma"
+os.environ["EMBEDDINGS_API_KEY"] = "test-key"
 
 from arkheaven.main import app  # noqa: E402
 

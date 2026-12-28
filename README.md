@@ -4,10 +4,11 @@ Hosted AI assistants for small businesses. See `SPEC.md` for scope and `tasks/to
 
 ## Run it locally
 
-Needs Docker, uv and Node 24.
+Needs Docker, uv, Node 24 and [Ollama](https://ollama.com).
 
 ```powershell
 npx supabase start
+ollama pull embeddinggemma
 corepack pnpm install
 
 cd services/api
