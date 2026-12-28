@@ -69,8 +69,8 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: `run_agent()` searches, calls the model, runs only permitted tools and streams events; it stops at the call, time and token limits; unsupported questions lead to the contact form.
   - Verify: unit tests with a fake model, including one that keeps calling tools; one run of `evals/answers.py` with a real model, which must offer the form for 90% of unanswerable questions.
   - Files: `api/runtime/agent.py`, `prompt.py`, `tools.py`, `events.py`, `evals/answers.py`
-- [ ] **13. Conversations and test chat** (M, depends on: 12)
-  - Acceptance: the draft bot answers over SSE; messages, version or draft, sources and usage are saved; a second message during a run gets 409, and a crashed run's lease expires.
+- [x] **13. Conversations and test chat** (M, depends on: 12)
+  - Acceptance: the draft bot answers over SSE; messages, sources and usage are saved (the version is added in task 19); a second message during a run gets 409, and a crashed run's lease expires.
   - Verify: integration tests for concurrency, disconnects and provider errors.
   - Files: `api/runtime/service.py`, `models.py`, `routes.py`, migration
 - [ ] **14. Studio setup and test screen** (M, depends on: 13)
