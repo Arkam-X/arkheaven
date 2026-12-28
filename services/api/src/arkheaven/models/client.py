@@ -77,10 +77,12 @@ async def generate(
     max_output_tokens: int = 1000,
 ) -> AsyncIterator[TextDelta | Finished]:
     """Yield the reply as it is written, then one Finished. Raises ModelError on any failure."""
+    # OpenRouter silently ignores settings a model does not list, and most list only max_tokens.
+    limit = "max_tokens" if model.provider == "openrouter" else "max_completion_tokens"
     body: dict[str, Any] = {
         "model": model.id,
         "messages": messages,
-        "max_completion_tokens": max_output_tokens,
+        limit: max_output_tokens,
         "reasoning_effort": model.reasoning_effort,
         "stream": True,
         "stream_options": {"include_usage": True},

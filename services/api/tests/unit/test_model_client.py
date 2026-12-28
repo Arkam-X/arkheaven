@@ -72,6 +72,15 @@ async def test_tool_calls_are_joined_from_pieces(serve: Serve, model: Model) -> 
     assert json.loads(requests[0].content)["tools"] == [TOOL]
 
 
+@every_provider
+async def test_reply_length_is_limited(serve: Serve, model: Model) -> None:
+    requests = serve(lambda request: text_reply("Hi"))
+    await collect(model, max_output_tokens=50)
+
+    name = "max_tokens" if model.provider == "openrouter" else "max_completion_tokens"
+    assert json.loads(requests[0].content)[name] == 50
+
+
 async def test_cut_off_reply_is_marked(serve: Serve) -> None:
     serve(
         lambda request: model_reply(
