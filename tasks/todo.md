@@ -53,10 +53,10 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
 
 ## Phase 3: First answers
 
-- [ ] **9. Bots and templates** (M, depends on: 4)
+- [x] **9. Bots and templates** (M, depends on: 4)
   - Acceptance: create, edit and delete a draft bot; five templates prefill settings; the one-bot limit comes from entitlements.
   - Verify: `pytest -k bots`.
-  - Files: `api/bots/models.py`, `service.py`, `routes.py`, `templates.yaml`, migration
+  - Files: `api/bots/models.py`, `service.py`, `routes.py`, `settings.py`, `templates.py`, `api/identity/limits.py`, migration
 - [ ] **10. Index typed text** (M, depends on: 6, 9)
   - Acceptance: text and Q&A are chunked by heading and indexed by the worker under the right tenant; unchanged text is skipped; updates swap in one transaction, and failures can be retried.
   - Verify: integration tests that include a worker crash mid-job.
