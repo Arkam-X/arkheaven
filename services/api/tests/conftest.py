@@ -29,6 +29,7 @@ os.environ["CREDENTIALS_MASTER_KEY"] = "dGVzdC1vbmx5LW1hc3Rlci1rZXktMzItYnl0ZXMh
 os.environ["EMBEDDINGS_URL"] = "http://embeddings.test/v1"
 os.environ["EMBEDDINGS_MODEL"] = "embeddinggemma"
 os.environ["EMBEDDINGS_API_KEY"] = "test-key"
+os.environ["TRIAL_API_KEY"] = ""  # only the trial tests turn it on
 
 from arkheaven.identity import auth  # noqa: E402
 from arkheaven.main import app  # noqa: E402

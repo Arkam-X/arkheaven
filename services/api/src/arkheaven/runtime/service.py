@@ -1,5 +1,6 @@
 """Answers a message in a conversation, and saves what happened."""
 
+import logging
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import aclosing, asynccontextmanager
 from dataclasses import dataclass, field
@@ -16,11 +17,15 @@ from arkheaven.bots.settings import BotSettings
 from arkheaven.core.db import TenantSession, tenant_session
 from arkheaven.core.errors import AppError, NotFound
 from arkheaven.credentials.service import get_key, list_credentials
+from arkheaven.credentials.trial import return_trial_reply, use_trial_reply
 from arkheaven.knowledge.search import search
 from arkheaven.models.catalogue import Model, models_for
+from arkheaven.models.client import ModelError
 from arkheaven.runtime.agent import HISTORY_LENGTH, MAX_SECONDS, run_agent
 from arkheaven.runtime.events import Done, Event, Sources, Token
 from arkheaven.runtime.models import Conversation, Message, Run, UsageEvent
+
+log = logging.getLogger(__name__)
 
 # Longer than any reply can take, so a lease only runs out if the server crashed.
 LEASE = timedelta(seconds=MAX_SECONDS + 30)
@@ -30,7 +35,7 @@ class KeyNeeded(AppError):
     code = "key_needed"
 
     def __init__(self) -> None:
-        super().__init__("Add an AI provider key for this bot's model first")
+        super().__init__("Add your own AI key to go on chatting")
 
 
 class ConversationBusy(AppError):
@@ -54,6 +59,7 @@ class Reply:
     key: str = field(repr=False)
     history: list[dict[str, str]] = field(repr=False)
     question: str = field(repr=False)
+    is_trial: bool
 
     text: str = field(default="", repr=False)
     sources: list[dict[str, Any]] = field(default_factory=list, repr=False)
@@ -100,6 +106,10 @@ async def write_reply(reply: Reply) -> AsyncGenerator[Event]:
     except Exception as exc:
         reply.error = exc.code if isinstance(exc, AppError) else "internal_error"
         await _save(reply)
+        if reply.is_trial and isinstance(exc, ModelError) and exc.problem != "unavailable":
+            # Owners cannot fix our key, so do not tell them to.
+            log.error("the free trial key failed: %s", exc.code)
+            raise ModelError("unavailable") from None
         raise
 
 
@@ -120,7 +130,11 @@ async def _start(
 ) -> Reply:
     bot = await get_bot(session, bot_id)
     settings = BotSettings.model_validate(bot.draft_config)
-    model, key = await _choose_model(session, settings)
+    own_key = await _choose_model(session, settings)
+    choice = own_key or await use_trial_reply(session, tenant_id)
+    if choice is None:
+        raise KeyNeeded
+    model, key = choice
 
     run_id = uuid4()
     if conversation_id is None:
@@ -144,20 +158,27 @@ async def _start(
     session.add(Message(**owner, role="user", content=question))
     session.add(Run(**owner, id=run_id))
     return Reply(
-        run_id, tenant_id, bot_id, conversation_id, settings, model, key, history, question
+        run_id,
+        tenant_id,
+        bot_id,
+        conversation_id,
+        settings,
+        model,
+        key,
+        history,
+        question,
+        is_trial=own_key is None,
     )
 
 
-async def _choose_model(session: TenantSession, settings: BotSettings) -> tuple[Model, str]:
+async def _choose_model(session: TenantSession, settings: BotSettings) -> tuple[Model, str] | None:
     """The model the owner chose, or else the first one their keys can use."""
     credentials = await list_credentials(session)
     available = models_for({c.provider for c in credentials if c.status == "active"})
     if choice := settings.model:
         available = [m for m in available if (m.provider, m.id) == (choice.provider, choice.id)]
     key = await get_key(session, available[0].provider) if available else None
-    if key is None:
-        raise KeyNeeded
-    return available[0], key
+    return (available[0], key) if key else None
 
 
 async def _claim(
@@ -214,6 +235,8 @@ async def _save(reply: Reply) -> None:
 
 
 async def _finish(session: TenantSession, reply: Reply) -> None:
+    if reply.is_trial and reply.error and not reply.text:
+        await return_trial_reply(session, reply.tenant_id)
     if reply.usage:
         model, usage = reply.model, reply.usage
         cost = usage.input_tokens * model.input_price + usage.output_tokens * model.output_price

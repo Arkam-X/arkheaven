@@ -21,13 +21,14 @@ const KINDS = {
   },
 };
 
+type Kind = keyof typeof KINDS;
+
 export function FactForm({ botId }: { botId: string }) {
-  const [kind, setKind] = useState<keyof typeof KINDS>("text");
+  const [kind, setKind] = useState<Kind>("text");
   const [addedCount, setAddedCount] = useState(0);
   const { submit, saving, error } = useSave(addDocument.bind(null, botId), () =>
     setAddedCount((n) => n + 1),
   );
-  const words = KINDS[kind];
 
   return (
     <form onSubmit={submit} className="mt-4 space-y-4">
@@ -39,35 +40,51 @@ export function FactForm({ botId }: { botId: string }) {
             <input
               type="radio"
               checked={kind === id}
-              onChange={() => setKind(id as keyof typeof KINDS)}
+              onChange={() => setKind(id as Kind)}
               className="size-4 shrink-0 accent-brand"
             />
             {label}
           </label>
         ))}
       </fieldset>
-      {/* A new key empties these fields once the fact is added. */}
-      <div key={addedCount} className="space-y-4">
-        <label className="block">
-          <span className="font-medium">{words.title}</span>
-          <input name="title" required maxLength={300} placeholder={words.titleExample} className="input" />
-        </label>
-        <label className="block">
-          <span className="font-medium">{words.content}</span>
-          <textarea
-            name="content"
-            required
-            maxLength={20000}
-            rows={5}
-            placeholder={words.contentExample}
-            className="input"
-          />
-        </label>
-      </div>
+      {/* A new key empties the fields once the fact is added. */}
+      <FactFields key={addedCount} kind={kind} />
       {error && <p role="alert" className="text-red-700">{error}</p>}
       <button disabled={saving} className="button w-full sm:w-auto">
         {saving ? "Adding..." : "Add"}
       </button>
     </form>
+  );
+}
+
+export function FactFields(props: { kind: Kind; title?: string; content?: string }) {
+  const words = KINDS[props.kind];
+
+  return (
+    <>
+      <label className="block">
+        <span className="font-medium">{words.title}</span>
+        <input
+          name="title"
+          required
+          maxLength={300}
+          defaultValue={props.title}
+          placeholder={words.titleExample}
+          className="input"
+        />
+      </label>
+      <label className="block">
+        <span className="font-medium">{words.content}</span>
+        <textarea
+          name="content"
+          required
+          maxLength={20000}
+          rows={5}
+          defaultValue={props.content}
+          placeholder={words.contentExample}
+          className="input field-sizing-content max-h-[60dvh] min-h-36"
+        />
+      </label>
+    </>
   );
 }

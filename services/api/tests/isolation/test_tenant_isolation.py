@@ -118,7 +118,8 @@ def test_every_table_is_protected(admin: psycopg.Connection) -> None:
     query = """
         select c.relname from pg_class c
         where c.relnamespace = 'app'::regnamespace and c.relkind in ('r', 'p')
-          and c.relname <> 'alembic_version'
+          -- These two hold no tenant data.
+          and c.relname not in ('alembic_version', 'trial_days')
           and not (c.relrowsecurity and c.relforcerowsecurity
                    and exists (select 1 from pg_policy p where p.polrelid = c.oid))
     """

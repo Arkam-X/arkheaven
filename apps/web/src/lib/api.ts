@@ -1,6 +1,6 @@
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
-export type Me = { email: string; workspace: { id: string; name: string } };
+export type Me = { email: string; workspace: { id: string; name: string }; trial_replies_left: number };
 
 export type BotSettings = {
   name: string;
@@ -19,6 +19,7 @@ export type Document = {
   status: "pending" | "ready" | "failed";
   error: string | null;
 };
+export type DocumentWithContent = Document & { content: string };
 export type Credential = { id: string; provider: string; last4: string; status: string };
 export type Model = { provider: string; id: string; name: string };
 

@@ -11,7 +11,9 @@ from typing import Any
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
+from pydantic import SecretStr
 
+from arkheaven.core.settings import settings
 from arkheaven.jobs import app as jobs
 from arkheaven.main import app
 from arkheaven.models import client
@@ -47,6 +49,7 @@ def event(data: dict[str, Any]) -> str:
 
 async def main() -> None:
     client.BASE_URLS.update(dict.fromkeys(client.BASE_URLS, f"http://127.0.0.1:{PORT}/fake"))
+    settings.trial_api_key = SecretStr("trial-key-for-browser-tests")
     app.mount("/fake", provider)
     async with jobs.open_async():
         worker = asyncio.create_task(jobs.run_worker_async(install_signal_handlers=False))

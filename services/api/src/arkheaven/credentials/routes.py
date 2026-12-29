@@ -7,6 +7,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
 
 from arkheaven.core.db import tenant_session
 from arkheaven.credentials import service
+from arkheaven.credentials.trial import end_trial
 from arkheaven.identity.routes import CurrentTenant
 from arkheaven.models.client import check_key
 
@@ -50,6 +51,7 @@ async def save_credential(body: NewCredential, tenant_id: CurrentTenant) -> Cred
     await check_key(body.provider, key)
     async with tenant_session(tenant_id) as session:
         credential = await service.save_key(session, tenant_id, body.provider, key)
+        await end_trial(session, tenant_id)
     return CredentialOut.model_validate(credential)
 
 

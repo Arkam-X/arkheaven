@@ -15,12 +15,15 @@ export async function apiGet<T>(path: string): Promise<T> {
   return callApi<T>(await getToken(), path);
 }
 
-export const getBot = cache(async (id: string): Promise<Bot> => {
+export const getBot = cache((id: string) => apiGetOrNotFound<Bot>(`/v1/bots/${id}`));
+
+/** Shows the "not found" page if the thing does not exist. */
+export async function apiGetOrNotFound<T>(path: string): Promise<T> {
   try {
-    return await apiGet<Bot>(`/v1/bots/${id}`);
+    return await apiGet<T>(path);
   } catch (error) {
     // 422 means the address does not contain a valid ID.
     if (error instanceof ApiError && [404, 422].includes(error.status)) notFound();
     throw error;
   }
-});
+}
