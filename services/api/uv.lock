@@ -61,8 +61,10 @@ dependencies = [
     { name = "cryptography" },
     { name = "fastapi" },
     { name = "httpx2" },
+    { name = "lxml" },
     { name = "pgvector" },
     { name = "procrastinate" },
+    { name = "protego" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic", extra = ["email"] },
     { name = "pydantic-settings" },
@@ -86,8 +88,10 @@ requires-dist = [
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "fastapi", specifier = ">=0.168.4" },
     { name = "httpx2", specifier = ">=2.18.2" },
+    { name = "lxml", specifier = ">=6.2.1" },
     { name = "pgvector", specifier = ">=0.5.1" },
     { name = "procrastinate", specifier = "~=3.12.0" },
+    { name = "protego", specifier = ">=0.7.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.11" },
     { name = "pydantic", extras = ["email"], specifier = ">=2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
@@ -1004,6 +1008,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/df/c5/7b4a498fbfcca14218dbcfea8fce2890c56066d66fbe7e4c05543645a43e/procrastinate-3.12.0.tar.gz", hash = "sha256:7dc95c31fb5fa9e6d2d5d6dd9f94b54d069d7f788f6ac14f70d95348fd0ca2dc", size = 102118, upload-time = "2026-11-19T00:22:26.76Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0d/69/868e042ea1dd0ba0d9eeb8784fece05327b6079972c8ea660ee6f41a5ea5/procrastinate-3.12.0-py3-none-any.whl", hash = "sha256:14c28c3d24bf77d4a15dfcd8053c7db4a671011eefab337e666ce69290d33932", size = 193865, upload-time = "2026-11-19T00:22:25.318Z" },
+]
+
+[[package]]
+name = "protego"
+version = "0.7.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/d9/5026b9e75db1172f02441a84eaf42efb199b4cea14dda7651a620d1acd40/protego-0.7.0.tar.gz", hash = "sha256:2c032d9736a1f4f0c4318f3558353ae34da5cd038f1a5e064ded7548df315e5a", size = 3144321, upload-time = "2026-09-21T10:54:00.107Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c0/20/e4382a85e4cf4746d11746481f83360b990165725dd36ba73d55e029e6a9/protego-0.7.0-py3-none-any.whl", hash = "sha256:944638aaee608f6c83fcad442695f3f9381a60be8d5007248f46b00f201fa5fc", size = 13714, upload-time = "2026-09-21T10:53:58.812Z" },
 ]
 
 [[package]]

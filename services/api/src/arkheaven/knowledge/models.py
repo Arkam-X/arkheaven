@@ -1,9 +1,10 @@
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, FetchedValue
-from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from arkheaven.core.db import Base
@@ -14,7 +15,7 @@ class Document(Base):
     """Something the owner told us.
 
     For a Q&A, the title is the question. For a file, it is the file's name, and the content is
-    empty until the text has been read.
+    empty until the text has been read. For a website page, there is also a URL.
     """
 
     __tablename__ = "documents"
@@ -23,6 +24,7 @@ class Document(Base):
     tenant_id: Mapped[UUID]
     bot_id: Mapped[UUID]
     source_type: Mapped[str]
+    url: Mapped[str | None]
     title: Mapped[str]
     content: Mapped[str]
     status: Mapped[str] = mapped_column(default="pending")
@@ -45,6 +47,23 @@ class DocumentFile(Base):
     tenant_id: Mapped[UUID]
     bot_id: Mapped[UUID]
     data: Mapped[bytes]
+
+
+class Import(Base):
+    """The pages found on a website. It is deleted once the owner has chosen some of them."""
+
+    __tablename__ = "imports"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, server_default=FetchedValue())
+    tenant_id: Mapped[UUID]
+    bot_id: Mapped[UUID]
+    url: Mapped[str]
+    status: Mapped[str] = mapped_column(default="finding")
+    error: Mapped[str | None]
+    pages: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=FetchedValue()
+    )
 
 
 class Chunk(Base):

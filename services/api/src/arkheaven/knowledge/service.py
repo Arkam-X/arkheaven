@@ -5,7 +5,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import defer
 
 from arkheaven.bots.service import get_bot
-from arkheaven.core.db import TenantSession
+from arkheaven.core.db import TenantSession, driver_connection
 from arkheaven.core.errors import AppError, NotFound
 from arkheaven.identity.limits import LimitReached, lock_and_get_limit
 from arkheaven.knowledge.indexing import index_document
@@ -28,10 +28,7 @@ async def add_document(
     document = Document(
         tenant_id=tenant_id, bot_id=bot_id, source_type=source_type, title=title, content=content
     )
-    session.add(document)
-    await session.flush()
-    await session.refresh(document)
-    await _queue_indexing(session, document)
+    await add_and_index(session, document)
     return document
 
 
@@ -46,14 +43,10 @@ async def add_file(
     document = Document(
         tenant_id=tenant_id, bot_id=bot_id, source_type="file", title=name, content=""
     )
-    session.add(document)
-    await session.flush()
-    await session.refresh(document)
+    await add_and_index(session, document)
     session.add(
         DocumentFile(document_id=document.id, tenant_id=tenant_id, bot_id=bot_id, data=data)
     )
-    await session.flush()
-    await _queue_indexing(session, document)
     return document
 
 
@@ -85,12 +78,18 @@ async def update_document(
     document = await get_document(session, document_id, lock=True)
     if document.source_type == "file":
         raise AppError("Files cannot be edited. Delete this one and upload the new version.")
+    if document.source_type == "page":
+        raise AppError("Website pages cannot be edited. Import the website again instead.")
+    await change_text(session, document, title, content)
+    return document
+
+
+async def change_text(session: TenantSession, document: Document, title: str, content: str) -> None:
     if (document.title, document.content) != (title, content):
         document.title = title
         document.content = content
         document.updated_at = func.now()
         await _start_indexing(session, document)
-    return document
 
 
 async def retry_document(session: TenantSession, document_id: UUID) -> Document:
@@ -106,6 +105,13 @@ async def delete_document(session: TenantSession, document_id: UUID) -> None:
         raise NotFound("document")
 
 
+async def add_and_index(session: TenantSession, document: Document) -> None:
+    session.add(document)
+    await session.flush()
+    await session.refresh(document)
+    await _queue_indexing(session, document)
+
+
 async def _start_indexing(session: TenantSession, document: Document) -> None:
     document.status = "pending"
     document.error = None
@@ -116,9 +122,8 @@ async def _start_indexing(session: TenantSession, document: Document) -> None:
 
 async def _queue_indexing(session: TenantSession, document: Document) -> None:
     """Add the job in the caller's transaction, so the text and its job are saved together."""
-    connection = await (await session.connection()).get_raw_connection()
     job = index_document.configure(
-        connection=connection.driver_connection,
+        connection=await driver_connection(session),
         # One document is indexed by one job at a time.
         lock=str(document.id),
         lock_mode="mutex",

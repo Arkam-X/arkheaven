@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import MetaData, text
@@ -34,3 +35,9 @@ async def tenant_session(tenant_id: UUID) -> AsyncIterator[TenantSession]:
             text("select set_config('app.tenant_id', :id, true)"), {"id": str(tenant_id)}
         )
         yield session
+
+
+async def driver_connection(session: TenantSession) -> Any:
+    """The connection under a session, for adding a job in the same transaction."""
+    connection = await (await session.connection()).get_raw_connection()
+    return connection.driver_connection

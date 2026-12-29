@@ -8,7 +8,8 @@ export default async function EditFactPage({
 }: PageProps<"/bots/[id]/facts/[documentId]">) {
   const { id, documentId } = await params;
   const document = await apiGetOrNotFound<DocumentWithContent>(`/v1/documents/${documentId}`);
-  if (document.source_type === "file") notFound(); // Files are replaced, not edited.
+  // Files and website pages are replaced, not edited.
+  if (document.source_type === "file" || document.source_type === "page") notFound();
 
   return (
     <>

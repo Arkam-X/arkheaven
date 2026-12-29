@@ -91,7 +91,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: internal and metadata addresses are blocked for IPv4 and IPv6; redirects are re-checked and the connection uses the checked IP; size and time are capped.
   - Verify: security tests, including DNS that changes between check and use.
   - Files: `api/core/safe_fetch.py`
-- [ ] **17. Website import** (M, depends on: 10, 16)
+- [x] **17. Website import** (M, depends on: 10, 16)
   - Acceptance: finds up to 50 same-domain pages and respects robots.txt; the owner chooses pages before indexing; JavaScript-only pages are flagged.
   - Verify: tests against a local sample site; import one real site you have permission to use.
   - Files: `api/knowledge/crawler.py`, `extract.py`, `imports.py`, migration

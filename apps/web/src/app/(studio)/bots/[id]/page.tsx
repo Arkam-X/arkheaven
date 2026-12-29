@@ -41,7 +41,7 @@ export default async function FactsPage({ params }: PageProps<"/bots/[id]">) {
                       accessibleLabel={`Try again: ${document.title}`}
                     />
                   )}
-                  {document.source_type !== "file" && (
+                  {["text", "qa"].includes(document.source_type) && (
                     <Link
                       href={`/bots/${id}/facts/${document.id}`}
                       aria-label={`Edit ${document.title}`}
