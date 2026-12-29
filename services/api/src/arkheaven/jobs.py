@@ -9,7 +9,7 @@ url = make_url(settings.database_url).set(drivername="postgresql")
 
 app = App(
     connector=PsycopgConnector(conninfo=url.render_as_string(hide_password=False)),
-    import_paths=["arkheaven.knowledge.indexing"],
+    import_paths=["arkheaven.knowledge.indexing", "arkheaven.knowledge.imports"],
     worker_defaults={"concurrency": 4, "delete_jobs": "successful"},
 )
 

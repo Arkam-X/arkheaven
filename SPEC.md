@@ -65,7 +65,7 @@ Use the latest stable versions when the project is scaffolded, and pin them in l
 | Background jobs | Procrastinate, over a direct or session-mode connection |
 | Agent | Our own plain Python loop behind `run_agent()`; replies streamed over SSE. LangGraph is deferred. |
 | Embeddings | OpenAI-style embeddings API: `embeddinggemma` in Ollama for development, optionally a paid provider in production |
-| Import | httpx, trafilatura, pypdfium2, python-docx |
+| Import | httpx, lxml, protego, pypdfium2, python-docx |
 | Hosting | Our AWS server, running Docker images with Docker Compose |
 | Tests | pytest, Vitest, Playwright |
 
@@ -166,7 +166,7 @@ Limits are entitlements on the workspace, not `if plan == ...` checks in code.
 | Limit | Default |
 |---|---|
 | Bots per workspace | 1 |
-| Imported pages | 50 |
+| Imported pages per bot | 50 |
 | Files per bot | 10, up to 10 MB and 500,000 characters of text each |
 | Typed texts and Q&A per bot | 100, up to 20,000 characters each |
 | Messages per visitor session | 20 per hour |
@@ -188,8 +188,9 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `provider_credentials` | tenant_id, provider, ciphertext, wrapped_key, last4, status |
 | `bots` | tenant_id, public_id, draft_config, live_version_id, status |
 | `bot_versions` | tenant_id, bot_id, number, config, published_at |
-| `documents` | tenant_id, bot_id, source_type, title, content, status, error, embedding_model |
+| `documents` | tenant_id, bot_id, source_type, url, title, content, status, error, embedding_model |
 | `document_files` | tenant_id, bot_id, document_id, data |
+| `imports` | tenant_id, bot_id, url, status, error, pages found |
 | `chunks` | tenant_id, bot_id, document_id, text, heading, embedding, search fields |
 | `conversations` | tenant_id, bot_id, visitor_id (task 21), channel, active_run_id, lease_until |
 | `messages` | tenant_id, conversation_id, role, content, sources |

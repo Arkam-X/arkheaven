@@ -38,8 +38,8 @@ async def list_bots(session: TenantSession) -> Sequence[Bot]:
     return (await session.scalars(select(Bot).order_by(Bot.created_at))).all()
 
 
-async def get_bot(session: TenantSession, bot_id: UUID) -> Bot:
-    bot = await session.get(Bot, bot_id)
+async def get_bot(session: TenantSession, bot_id: UUID, lock: bool = False) -> Bot:
+    bot = await session.get(Bot, bot_id, with_for_update=lock)
     if bot is None:
         raise NotFound("bot")
     return bot

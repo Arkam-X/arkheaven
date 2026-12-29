@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from arkheaven.core.db import tenant_session
 from arkheaven.identity.routes import CurrentTenant
-from arkheaven.knowledge import service
+from arkheaven.knowledge import imports, service
 from arkheaven.knowledge.uploads import receive_file
 
 router = APIRouter(prefix="/v1")
@@ -29,6 +29,7 @@ class DocumentSummary(BaseModel):
 
     id: UUID
     source_type: str
+    url: str | None
     title: str
     status: str
     error: str | None
@@ -37,6 +38,32 @@ class DocumentSummary(BaseModel):
 
 class DocumentOut(DocumentSummary):
     content: str
+
+
+class NewImport(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    url: str = Field(min_length=1, max_length=2000)
+
+
+class ImportedPage(BaseModel):
+    url: str
+    title: str
+    problem: str | None
+
+
+class ImportOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    url: str
+    status: str
+    error: str | None
+    pages: list[ImportedPage]
+
+
+class ChosenPages(BaseModel):
+    urls: list[str] = Field(min_length=1, max_length=50)
 
 
 @router.get("/bots/{bot_id}/documents")
@@ -67,6 +94,29 @@ async def upload_file(
     async with tenant_session(tenant_id) as session:
         document = await service.add_file(session, tenant_id, bot_id, name, data)
         return DocumentSummary.model_validate(document)
+
+
+@router.post("/bots/{bot_id}/imports", status_code=201)
+async def start_import(bot_id: UUID, body: NewImport, tenant_id: CurrentTenant) -> ImportOut:
+    async with tenant_session(tenant_id) as session:
+        site = await imports.start_import(session, tenant_id, bot_id, body.url)
+        return ImportOut.model_validate(site)
+
+
+@router.get("/imports/{import_id}")
+async def get_import(import_id: UUID, tenant_id: CurrentTenant) -> ImportOut:
+    async with tenant_session(tenant_id) as session:
+        return ImportOut.model_validate(await imports.get_import(session, import_id))
+
+
+@router.post("/imports/{import_id}/documents", status_code=201)
+async def add_pages(
+    import_id: UUID, body: ChosenPages, tenant_id: CurrentTenant
+) -> list[DocumentSummary]:
+    """Index the pages the owner chose. The rest of the list is deleted."""
+    async with tenant_session(tenant_id) as session:
+        documents = await imports.add_pages(session, import_id, body.urls)
+        return [DocumentSummary.model_validate(document) for document in documents]
 
 
 @router.get("/documents/{document_id}")

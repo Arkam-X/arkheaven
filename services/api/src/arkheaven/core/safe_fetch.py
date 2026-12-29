@@ -16,7 +16,8 @@ from arkheaven.core.errors import AppError
 MAX_SIZE = 5 * 1024 * 1024
 MAX_SECONDS = 15  # for the whole download, with redirects
 MAX_REDIRECTS = 5
-HEADERS = {"User-Agent": "ArkheavenBot/1.0", "Accept-Encoding": "gzip"}
+USER_AGENT = "ArkheavenBot/1.0"
+HEADERS = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
 
 PUBLIC_IPV6 = IPv6Network("2000::/3")
 IPV4_INSIDE_IPV6 = IPv6Network("2002::/16")

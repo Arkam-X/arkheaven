@@ -5,7 +5,7 @@ from arkheaven.core.errors import AppError
 from arkheaven.identity.models import Tenant
 
 # What every workspace gets, unless its own entitlements say otherwise.
-DEFAULT_LIMITS = {"max_bots": 1, "max_typed_documents": 100, "max_files": 10}
+DEFAULT_LIMITS = {"max_bots": 1, "max_typed_documents": 100, "max_files": 10, "max_pages": 50}
 
 
 class LimitReached(AppError):
