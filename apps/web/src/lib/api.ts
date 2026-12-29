@@ -14,7 +14,7 @@ export type Bot = { id: string; settings: BotSettings };
 export type Template = { id: string; name: string; settings: BotSettings };
 export type Document = {
   id: string;
-  source_type: "text" | "qa";
+  source_type: "text" | "qa" | "file";
   title: string;
   status: "pending" | "ready" | "failed";
   error: string | null;

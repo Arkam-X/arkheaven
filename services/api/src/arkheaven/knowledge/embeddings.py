@@ -10,7 +10,7 @@ from arkheaven.core.settings import settings
 log = logging.getLogger(__name__)
 
 DIMENSIONS = 768
-BATCH_SIZE = 32
+BATCH_SIZE = 8  # small, so that a batch finishes in time even on a computer without a GPU
 
 # Some models expect a short instruction before questions and before passages.
 PREFIXES = {

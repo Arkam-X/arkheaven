@@ -55,6 +55,14 @@ def admin(database: None) -> Iterator[psycopg.Connection]:
 
 
 @pytest.fixture
+def empty_queue(admin: psycopg.Connection) -> Iterator[None]:
+    """Leave no jobs behind for the next test."""
+    yield
+    admin.execute("set search_path = jobs")  # its triggers need this
+    admin.execute("delete from procrastinate_jobs")
+
+
+@pytest.fixture
 def anyio_backend() -> tuple[str, dict[str, object]]:
     return "asyncio", dict(LOOP_OPTIONS)
 

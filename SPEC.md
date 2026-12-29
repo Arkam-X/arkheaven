@@ -61,11 +61,11 @@ Use the latest stable versions when the project is scaffolded, and pin them in l
 | Studio and hosted chat | Next.js, TypeScript, Tailwind, shadcn/ui |
 | Widget | Plain TypeScript loader that opens an iframe |
 | API | Python, FastAPI, Pydantic, SQLAlchemy, Alembic |
-| Database, login, files | Supabase: Postgres with pgvector and pg_trgm, Auth, Storage |
+| Database, login, files | Supabase: Postgres with pgvector and pg_trgm, and Auth. An uploaded file is kept in Postgres only until its text has been read. |
 | Background jobs | Procrastinate, over a direct or session-mode connection |
 | Agent | Our own plain Python loop behind `run_agent()`; replies streamed over SSE. LangGraph is deferred. |
 | Embeddings | OpenAI-style embeddings API: `embeddinggemma` in Ollama for development, optionally a paid provider in production |
-| Import | httpx, trafilatura, pypdf, python-docx |
+| Import | httpx, trafilatura, pypdfium2, python-docx |
 | Hosting | Our AWS server, running Docker images with Docker Compose |
 | Tests | pytest, Vitest, Playwright |
 
@@ -167,7 +167,7 @@ Limits are entitlements on the workspace, not `if plan == ...` checks in code.
 |---|---|
 | Bots per workspace | 1 |
 | Imported pages | 50 |
-| Files | 10, up to 10 MB each |
+| Files per bot | 10, up to 10 MB and 500,000 characters of text each |
 | Typed texts and Q&A per bot | 100, up to 20,000 characters each |
 | Messages per visitor session | 20 per hour |
 | Messages per IP address, per bot | 60 per hour |
@@ -189,6 +189,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `bots` | tenant_id, public_id, draft_config, live_version_id, status |
 | `bot_versions` | tenant_id, bot_id, number, config, published_at |
 | `documents` | tenant_id, bot_id, source_type, title, content, status, error, embedding_model |
+| `document_files` | tenant_id, bot_id, document_id, data |
 | `chunks` | tenant_id, bot_id, document_id, text, heading, embedding, search fields |
 | `conversations` | tenant_id, bot_id, visitor_id (task 21), channel, active_run_id, lease_until |
 | `messages` | tenant_id, conversation_id, role, content, sources |

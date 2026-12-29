@@ -83,10 +83,10 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
 
 ## Phase 4: Real knowledge
 
-- [ ] **15. File uploads** (M, depends on: 10)
+- [x] **15. File uploads** (M, depends on: 10)
   - Acceptance: PDF, DOCX, TXT and Markdown are indexed; wrong types, oversized files and scanned PDFs give clear errors; parsing has time and memory limits.
   - Verify: tests with good, broken, encrypted and oversized files.
-  - Files: `api/knowledge/parsers.py`, `uploads.py`, `storage.py`
+  - Files: `api/knowledge/parsers.py`, `uploads.py`, migration
 - [ ] **16. Safe web fetcher** (S, depends on: 1)
   - Acceptance: internal and metadata addresses are blocked for IPv4 and IPv6; redirects are re-checked and the connection uses the checked IP; size and time are capped.
   - Verify: security tests, including DNS that changes between check and use.

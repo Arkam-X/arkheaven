@@ -1,13 +1,14 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from arkheaven.core.db import tenant_session
 from arkheaven.identity.routes import CurrentTenant
 from arkheaven.knowledge import service
+from arkheaven.knowledge.uploads import receive_file
 
 router = APIRouter(prefix="/v1")
 
@@ -52,6 +53,20 @@ async def add_document(bot_id: UUID, body: NewDocument, tenant_id: CurrentTenant
             session, tenant_id, bot_id, body.source_type, body.title, body.content
         )
         return DocumentOut.model_validate(document)
+
+
+@router.post("/bots/{bot_id}/files", status_code=201)
+async def upload_file(
+    bot_id: UUID,
+    name: Annotated[str, Query(min_length=1, max_length=300)],
+    request: Request,
+    tenant_id: CurrentTenant,
+) -> DocumentSummary:
+    """The request body is the file itself, so that a large one can be refused early."""
+    data = await receive_file(name, request.stream())
+    async with tenant_session(tenant_id) as session:
+        document = await service.add_file(session, tenant_id, bot_id, name, data)
+        return DocumentSummary.model_validate(document)
 
 
 @router.get("/documents/{document_id}")
