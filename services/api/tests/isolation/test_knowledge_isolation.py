@@ -11,7 +11,7 @@ from arkheaven.core.db import engine, tenant_session
 from arkheaven.identity.service import get_or_create_workspace
 from arkheaven.knowledge.embeddings import DIMENSIONS
 from arkheaven.knowledge.indexing import _index
-from arkheaven.knowledge.models import Chunk, Document
+from arkheaven.knowledge.models import Chunk, Document, DocumentFile
 
 pytestmark = pytest.mark.usefixtures("signing_key", "database")
 
@@ -27,6 +27,9 @@ def test_owner_cannot_reach_another_owners_text(client: TestClient) -> None:
 
     assert client.get(list_url, headers=salon).status_code == 404
     assert client.post(list_url, headers=salon, json=TEXT).status_code == 404
+    files_url = f"/v1/bots/{bot['id']}/files?name=menu.txt"
+    assert client.post(files_url, headers=salon, content=b"Chai").status_code == 404
+    assert client.post(files_url, content=b"Chai").status_code == 401
     assert client.get(url, headers=salon).status_code == 404
     assert client.put(url, headers=salon, json=TEXT).status_code == 404
     assert client.post(f"{url}/retry", headers=salon).status_code == 404
@@ -50,10 +53,12 @@ async def test_jobs_and_chunks_stay_with_their_tenant(admin: psycopg.Connection)
         await session.flush()
         ids = {"tenant_id": cafe, "bot_id": row[0], "document_id": document.id}
         session.add(Chunk(**ids, heading="Menu", text="Chai", embedding=[1.0] * DIMENSIONS))
+        session.add(DocumentFile(**ids, data=b"Chai"))
 
     async with tenant_session(salon) as session:
         assert await session.scalar(select(func.count()).select_from(Chunk)) == 0
         assert await session.scalar(select(func.count()).select_from(Document)) == 0
+        assert await session.scalar(select(func.count()).select_from(DocumentFile)) == 0
 
     # A job with the wrong tenant finds nothing. With no fake server here, embedding would fail.
     await _index(salon, document.id)

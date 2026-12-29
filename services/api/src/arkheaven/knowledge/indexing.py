@@ -9,7 +9,9 @@ from arkheaven.core.settings import settings
 from arkheaven.jobs import app
 from arkheaven.knowledge.chunking import split_text
 from arkheaven.knowledge.embeddings import embed_passages
-from arkheaven.knowledge.models import Chunk, Document
+from arkheaven.knowledge.models import Chunk, Document, DocumentFile
+from arkheaven.knowledge.parsers import UnreadableFile
+from arkheaven.knowledge.uploads import extract_text
 
 log = logging.getLogger(__name__)
 
@@ -29,10 +31,14 @@ class IndexingFailed(Exception):
 async def index_document(context: JobContext, tenant_id: str, document_id: str) -> None:
     try:
         await _index(UUID(tenant_id), UUID(document_id))
+    except UnreadableFile as exc:
+        # Trying again by itself would not help.
+        await _mark_failed(UUID(tenant_id), UUID(document_id), str(exc))
     except Exception as exc:
         log.error("indexing document %s failed: %s", document_id, type(exc).__name__)
         if context.job.attempts >= MAX_RETRIES:
-            await _mark_failed(UUID(tenant_id), UUID(document_id))
+            message = "We could not prepare this. Please try again."
+            await _mark_failed(UUID(tenant_id), UUID(document_id), message)
         # The queue logs whatever is raised, and a database error can quote the owner's text.
         raise IndexingFailed from None
 
@@ -40,11 +46,13 @@ async def index_document(context: JobContext, tenant_id: str, document_id: str) 
 async def _index(tenant_id: UUID, document_id: UUID) -> None:
     async with tenant_session(tenant_id) as session:
         document = await session.get(Document, document_id)
+        file = await session.get(DocumentFile, document_id)
     if document is None or document.status == "ready":
         return
 
-    pieces = split_text(document.title, document.content)
-    # This can take a while, so no transaction is open here.
+    # These can take a while, so no transaction is open here.
+    content = await extract_text(document.title, file.data) if file else document.content
+    pieces = split_text(document.title, content)
     vectors = await embed_passages([f"{piece.heading}\n{piece.text}" for piece in pieces])
 
     async with tenant_session(tenant_id) as session:
@@ -66,14 +74,16 @@ async def _index(tenant_id: UUID, document_id: UUID) -> None:
             )
             for piece, vector in zip(pieces, vectors, strict=True)
         )
+        await session.execute(delete(DocumentFile).where(DocumentFile.document_id == document_id))
+        current.content = content
         current.status = "ready"
         current.error = None
         current.embedding_model = settings.embeddings_model
 
 
-async def _mark_failed(tenant_id: UUID, document_id: UUID) -> None:
+async def _mark_failed(tenant_id: UUID, document_id: UUID, message: str) -> None:
     async with tenant_session(tenant_id) as session:
         document = await session.get(Document, document_id, with_for_update=True)
         if document:
             document.status = "failed"
-            document.error = "We could not prepare this text. Please try again."
+            document.error = message

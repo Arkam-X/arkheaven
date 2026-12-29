@@ -11,7 +11,11 @@ from arkheaven.knowledge.embeddings import DIMENSIONS
 
 
 class Document(Base):
-    """Something the owner told us. For a Q&A, the title is the question."""
+    """Something the owner told us.
+
+    For a Q&A, the title is the question. For a file, it is the file's name, and the content is
+    empty until the text has been read.
+    """
 
     __tablename__ = "documents"
 
@@ -30,6 +34,17 @@ class Document(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=FetchedValue()
     )
+
+
+class DocumentFile(Base):
+    """An uploaded file. It is deleted once its text has been read."""
+
+    __tablename__ = "document_files"
+
+    document_id: Mapped[UUID] = mapped_column(primary_key=True)
+    tenant_id: Mapped[UUID]
+    bot_id: Mapped[UUID]
+    data: Mapped[bytes]
 
 
 class Chunk(Base):

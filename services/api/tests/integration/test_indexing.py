@@ -3,7 +3,6 @@ import os
 import subprocess
 import sys
 import threading
-from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
 
@@ -17,7 +16,7 @@ from arkheaven.jobs import app as jobs
 from arkheaven.jobs import retry_stalled_jobs
 from arkheaven.knowledge.embeddings import DIMENSIONS
 
-pytestmark = pytest.mark.usefixtures("signing_key", "database")
+pytestmark = pytest.mark.usefixtures("signing_key", "empty_queue")
 
 MENU = {"title": "Menu", "content": "## Chai\nMasala chai Rs 35\n## Snacks\nVada pav Rs 30"}
 FAILING: Answer = lambda request: httpx2.Response(500)  # noqa: E731
@@ -39,13 +38,6 @@ def documents_url(client: TestClient, owner: dict[str, str]) -> str:
     body = {"name": "Chai Junction", "template": "cafe"}
     bot = client.post("/v1/bots", headers=owner, json=body).json()
     return f"/v1/bots/{bot['id']}/documents"
-
-
-@pytest.fixture(autouse=True)
-def empty_queue(admin: psycopg.Connection) -> Iterator[None]:
-    yield
-    admin.execute("set search_path = jobs")  # its triggers need this
-    admin.execute("delete from procrastinate_jobs")
 
 
 def add(client: TestClient, owner: dict[str, str], url: str, **changes: str) -> dict[str, Any]:

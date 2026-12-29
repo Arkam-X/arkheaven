@@ -41,13 +41,15 @@ export default async function FactsPage({ params }: PageProps<"/bots/[id]">) {
                       accessibleLabel={`Try again: ${document.title}`}
                     />
                   )}
-                  <Link
-                    href={`/bots/${id}/facts/${document.id}`}
-                    aria-label={`Edit ${document.title}`}
-                    className="flex min-h-11 items-center px-2 text-neutral-700 underline"
-                  >
-                    Edit
-                  </Link>
+                  {document.source_type !== "file" && (
+                    <Link
+                      href={`/bots/${id}/facts/${document.id}`}
+                      aria-label={`Edit ${document.title}`}
+                      className="flex min-h-11 items-center px-2 text-neutral-700 underline"
+                    >
+                      Edit
+                    </Link>
+                  )}
                   <ActionButton
                     action={deleteDocument.bind(null, document.id)}
                     label="Delete"

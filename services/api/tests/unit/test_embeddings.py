@@ -30,12 +30,12 @@ async def test_query_and_passages_get_their_own_prefix(serve: Serve) -> None:
 
 async def test_passages_are_batched_and_keep_their_order(serve: Serve) -> None:
     requests = serve(vectors)
-    texts = ["x" * n for n in range(70)]
+    texts = ["x" * n for n in range(20)]
     result = await embed_passages(texts)
 
-    assert [len(json.loads(r.content)["input"]) for r in requests] == [32, 32, 6]
+    assert [len(json.loads(r.content)["input"]) for r in requests] == [8, 8, 4]
     lengths = [vector[0] for vector in result]
-    assert lengths == sorted(lengths) and len(set(lengths)) == 70
+    assert lengths == sorted(lengths) and len(set(lengths)) == 20
 
 
 async def test_no_passages_makes_no_call(serve: Serve) -> None:

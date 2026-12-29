@@ -4,18 +4,16 @@ import Link from "next/link";
 import type { DocumentWithContent } from "@/lib/api";
 import { useSave } from "@/lib/use-save";
 import { updateDocument } from "../../../../actions";
-import { FactFields } from "../../fact-form";
+import { FactFields, type Kind } from "../../fact-form";
 
-export function EditForm({ botId, document }: { botId: string; document: DocumentWithContent }) {
+type Props = { botId: string; document: DocumentWithContent; kind: Kind };
+
+export function EditForm({ botId, document, kind }: Props) {
   const { submit, saving, error } = useSave(updateDocument.bind(null, botId, document.id));
 
   return (
     <form onSubmit={submit} className="mt-4 space-y-4">
-      <FactFields
-        kind={document.source_type}
-        title={document.title}
-        content={document.content}
-      />
+      <FactFields kind={kind} title={document.title} content={document.content} />
       {error && <p role="alert" className="text-red-700">{error}</p>}
       <div className="flex gap-3">
         <button disabled={saving} className="button">

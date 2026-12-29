@@ -2,13 +2,14 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import delete, func, select
+from sqlalchemy.orm import defer
 
 from arkheaven.bots.service import get_bot
 from arkheaven.core.db import TenantSession
-from arkheaven.core.errors import NotFound
+from arkheaven.core.errors import AppError, NotFound
 from arkheaven.identity.limits import LimitReached, lock_and_get_limit
 from arkheaven.knowledge.indexing import index_document
-from arkheaven.knowledge.models import Document
+from arkheaven.knowledge.models import Document, DocumentFile
 
 
 async def add_document(
@@ -21,8 +22,7 @@ async def add_document(
 ) -> Document:
     await get_bot(session, bot_id)
     limit = await lock_and_get_limit(session, "max_typed_documents")
-    count = await session.scalar(select(func.count()).where(Document.bot_id == bot_id))
-    if (count or 0) >= limit:
+    if await _count(session, bot_id, "text", "qa") >= limit:
         raise LimitReached(f"Your plan allows {limit} texts and answers per bot")
 
     document = Document(
@@ -35,10 +35,40 @@ async def add_document(
     return document
 
 
+async def add_file(
+    session: TenantSession, tenant_id: UUID, bot_id: UUID, name: str, data: bytes
+) -> Document:
+    await get_bot(session, bot_id)
+    limit = await lock_and_get_limit(session, "max_files")
+    if await _count(session, bot_id, "file") >= limit:
+        raise LimitReached(f"Your plan allows {limit} files per bot")
+
+    document = Document(
+        tenant_id=tenant_id, bot_id=bot_id, source_type="file", title=name, content=""
+    )
+    session.add(document)
+    await session.flush()
+    await session.refresh(document)
+    session.add(
+        DocumentFile(document_id=document.id, tenant_id=tenant_id, bot_id=bot_id, data=data)
+    )
+    await session.flush()
+    await _queue_indexing(session, document)
+    return document
+
+
+async def _count(session: TenantSession, bot_id: UUID, *source_types: str) -> int:
+    query = select(func.count()).where(
+        Document.bot_id == bot_id, Document.source_type.in_(source_types)
+    )
+    return await session.scalar(query) or 0
+
+
 async def list_documents(session: TenantSession, bot_id: UUID) -> Sequence[Document]:
     await get_bot(session, bot_id)
     query = select(Document).where(Document.bot_id == bot_id).order_by(Document.created_at)
-    return (await session.scalars(query)).all()
+    # The text of a file can be long, and lists do not show it.
+    return (await session.scalars(query.options(defer(Document.content)))).all()
 
 
 async def get_document(session: TenantSession, document_id: UUID, lock: bool = False) -> Document:
@@ -53,6 +83,8 @@ async def update_document(
 ) -> Document:
     """Save new text. The old text stays searchable until the new one is ready."""
     document = await get_document(session, document_id, lock=True)
+    if document.source_type == "file":
+        raise AppError("Files cannot be edited. Delete this one and upload the new version.")
     if (document.title, document.content) != (title, content):
         document.title = title
         document.content = content

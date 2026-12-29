@@ -21,7 +21,7 @@ const KINDS = {
   },
 };
 
-type Kind = keyof typeof KINDS;
+export type Kind = keyof typeof KINDS;
 
 export function FactForm({ botId }: { botId: string }) {
   const [kind, setKind] = useState<Kind>("text");
