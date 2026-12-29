@@ -49,11 +49,21 @@ async def start_import(session: TenantSession, tenant_id: UUID, bot_id: UUID, ur
     return site
 
 
+async def list_imports(session: TenantSession, bot_id: UUID) -> Sequence[Import]:
+    """A bot has at most one."""
+    await get_bot(session, bot_id)
+    return (await session.scalars(select(Import).where(Import.bot_id == bot_id))).all()
+
+
 async def get_import(session: TenantSession, import_id: UUID, lock: bool = False) -> Import:
     site = await session.get(Import, import_id, with_for_update=lock)
     if site is None:
         raise NotFound("import")
     return site
+
+
+async def delete_import(session: TenantSession, import_id: UUID) -> None:
+    await session.delete(await get_import(session, import_id, lock=True))
 
 
 @app.task(name="find_pages")

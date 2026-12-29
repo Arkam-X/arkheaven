@@ -103,10 +103,29 @@ async def start_import(bot_id: UUID, body: NewImport, tenant_id: CurrentTenant) 
         return ImportOut.model_validate(site)
 
 
+@router.get("/bots/{bot_id}/imports")
+async def list_imports(bot_id: UUID, tenant_id: CurrentTenant) -> list[ImportOut]:
+    async with tenant_session(tenant_id) as session:
+        sites = await imports.list_imports(session, bot_id)
+        return [ImportOut.model_validate(site) for site in sites]
+
+
 @router.get("/imports/{import_id}")
 async def get_import(import_id: UUID, tenant_id: CurrentTenant) -> ImportOut:
     async with tenant_session(tenant_id) as session:
         return ImportOut.model_validate(await imports.get_import(session, import_id))
+
+
+@router.delete("/imports/{import_id}", status_code=204)
+async def delete_import(import_id: UUID, tenant_id: CurrentTenant) -> None:
+    async with tenant_session(tenant_id) as session:
+        await imports.delete_import(session, import_id)
+
+
+@router.delete("/bots/{bot_id}/pages", status_code=204)
+async def delete_pages(bot_id: UUID, tenant_id: CurrentTenant) -> None:
+    async with tenant_session(tenant_id) as session:
+        await service.delete_pages(session, bot_id)
 
 
 @router.post("/imports/{import_id}/documents", status_code=201)

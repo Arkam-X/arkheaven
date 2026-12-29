@@ -15,11 +15,19 @@ export type Template = { id: string; name: string; settings: BotSettings };
 export type Document = {
   id: string;
   source_type: "text" | "qa" | "file" | "page";
+  url: string | null;
   title: string;
   status: "pending" | "ready" | "failed";
   error: string | null;
 };
 export type DocumentWithContent = Document & { content: string };
+export type WebsiteImport = {
+  id: string;
+  url: string;
+  status: "finding" | "ready" | "failed";
+  error: string | null;
+  pages: { url: string; title: string; problem: string | null }[];
+};
 export type Credential = { id: string; provider: string; last4: string; status: string };
 export type Model = { provider: string; id: string; name: string };
 
@@ -36,11 +44,15 @@ type Options = { method?: string; body?: unknown; seconds?: number };
 
 export async function callApi<T>(token: string, path: string, options: Options = {}): Promise<T> {
   const { method = "GET", body, seconds = 10 } = options;
+  const isFile = body instanceof Blob;
   const response = await fetch(`${API_URL}${path}`, {
     method,
     cache: "no-store",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": isFile ? "application/octet-stream" : "application/json",
+    },
+    body: isFile || body === undefined ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(seconds * 1000),
   });
   if (!response.ok) {

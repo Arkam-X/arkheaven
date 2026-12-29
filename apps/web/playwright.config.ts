@@ -17,12 +17,12 @@ export default defineConfig({
     {
       command: "uv run python scripts/serve_fake.py",
       cwd: "../../services/api",
-      url: "http://127.0.0.1:8010/healthz",
+      url: "http://127.0.0.1:8910/healthz",
     },
     {
       command: "next build && next start -p 3010",
       url: "http://localhost:3010/login",
-      env: { API_URL: "http://127.0.0.1:8010" },
+      env: { API_URL: "http://127.0.0.1:8910" },
       timeout: 120_000,
     },
   ],

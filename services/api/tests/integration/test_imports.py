@@ -183,3 +183,34 @@ def test_one_import_at_a_time(
     assert start() == 409
     admin.execute("update app.imports set created_at = now() - interval '11 minutes'")
     assert start() == 201
+
+
+def test_dismissing_an_import(
+    client: TestClient, owner: dict[str, str], bot_url: str, find: Any
+) -> None:
+    site = find()
+    assert client.get(f"{bot_url}/imports", headers=owner).json() == [site]
+    assert client.delete(url(site), headers=owner).status_code == 204
+    assert client.get(f"{bot_url}/imports", headers=owner).json() == []
+
+
+def test_deleting_all_pages_keeps_the_rest(
+    client: TestClient,
+    owner: dict[str, str],
+    bot_url: str,
+    find: Any,
+    serve: Serve,
+    admin: psycopg.Connection,
+) -> None:
+    serve(embed)
+    body = {"urls": [HOME.url, MENU.url]}
+    pages = client.post(f"{url(find())}/documents", headers=owner, json=body).json()
+    text = {"source_type": "text", "title": "Parking", "content": "Free"}
+    client.post(f"{bot_url}/documents", headers=owner, json=text)
+    work(client)
+    assert chunks(admin, pages[0])
+
+    assert client.delete(f"{bot_url}/pages", headers=owner).status_code == 204
+    left = client.get(f"{bot_url}/documents", headers=owner).json()
+    assert [document["title"] for document in left] == ["Parking"]
+    assert chunks(admin, pages[0]) == []  # So the bot can no longer find it.
