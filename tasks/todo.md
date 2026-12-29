@@ -105,7 +105,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
 
 ## Phase 5: Go live
 
-- [ ] **19. Publish, roll back, unpublish** (M, depends on: 13)
+- [x] **19. Publish, roll back, unpublish** (M, depends on: 13)
   - Acceptance: publishing creates an unchangeable version; rollback restores settings; unpublishing stops new replies at once.
   - Verify: `pytest -k publish`; edit a draft and confirm the live bot is unchanged.
   - Files: `api/bots/versions.py`, `routes.py`, publish bar, migration

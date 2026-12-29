@@ -43,6 +43,7 @@ class Run(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True)
     tenant_id: Mapped[UUID]
     conversation_id: Mapped[UUID]
+    bot_version_id: Mapped[UUID | None]
     status: Mapped[str] = mapped_column(default="running")
     error: Mapped[str | None]
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

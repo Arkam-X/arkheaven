@@ -2,12 +2,13 @@
 
 import { useSave, type Result } from "@/lib/use-save";
 
-/** A small button that runs one action, such as deleting something. */
+/** A button that runs one action, such as deleting something. Looks like a link by default. */
 export function ActionButton(props: {
   action: () => Promise<Result>;
   label: string;
-  accessibleLabel: string;
+  accessibleLabel?: string;
   confirm?: string;
+  className?: string;
 }) {
   const { submit, saving, error } = useSave(props.action);
 
@@ -21,7 +22,9 @@ export function ActionButton(props: {
       <button
         disabled={saving}
         aria-label={props.accessibleLabel}
-        className="min-h-11 px-2 text-neutral-700 underline disabled:opacity-60"
+        className={
+          props.className ?? "min-h-11 px-2 text-neutral-700 underline disabled:opacity-60"
+        }
       >
         {props.label}
       </button>

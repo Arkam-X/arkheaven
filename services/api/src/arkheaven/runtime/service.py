@@ -14,6 +14,7 @@ from sqlalchemy import func, or_, select, update
 
 from arkheaven.bots.service import get_bot
 from arkheaven.bots.settings import BotSettings
+from arkheaven.bots.versions import get_live_version
 from arkheaven.core.db import TenantSession, tenant_session
 from arkheaven.core.errors import AppError, NotFound
 from arkheaven.credentials.service import get_key, list_credentials
@@ -36,6 +37,14 @@ class KeyNeeded(AppError):
 
     def __init__(self) -> None:
         super().__init__("Add your own AI key to go on chatting")
+
+
+class BotNotLive(AppError):
+    status = 403
+    code = "bot_not_live"
+
+    def __init__(self) -> None:
+        super().__init__("This assistant is not available right now")
 
 
 class ConversationBusy(AppError):
@@ -129,7 +138,11 @@ async def _start(
     question: str,
 ) -> Reply:
     bot = await get_bot(session, bot_id)
-    settings = BotSettings.model_validate(bot.draft_config)
+    # Owners test their draft. Visitors always get the published version.
+    version = None if channel == "test" else await get_live_version(session, bot)
+    if channel != "test" and version is None:
+        raise BotNotLive
+    settings = BotSettings.model_validate(version.config if version else bot.draft_config)
     own_key = await _choose_model(session, settings)
     choice = own_key or await use_trial_reply(session, tenant_id)
     if choice is None:
@@ -156,7 +169,7 @@ async def _start(
     history = await _load_history(session, conversation_id)
     owner = {"tenant_id": tenant_id, "conversation_id": conversation_id}
     session.add(Message(**owner, role="user", content=question))
-    session.add(Run(**owner, id=run_id))
+    session.add(Run(**owner, id=run_id, bot_version_id=version.id if version else None))
     return Reply(
         run_id,
         tenant_id,

@@ -10,7 +10,13 @@ export type BotSettings = {
   languages: string[];
   model: { provider: string; id: string } | null;
 };
-export type Bot = { id: string; settings: BotSettings };
+export type Bot = {
+  id: string;
+  settings: BotSettings;
+  live_version: number | null;
+  has_unpublished_changes: boolean;
+};
+export type Version = { number: number; published_at: string };
 export type Template = { id: string; name: string; settings: BotSettings };
 export type Document = {
   id: string;
