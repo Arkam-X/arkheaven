@@ -20,7 +20,11 @@ export default async function AccountPage() {
       </form>
 
       <h2 className="mt-10 text-xl font-semibold">AI keys</h2>
-      <p className="mt-2 text-neutral-600">Your assistant uses your own key to write its replies.</p>
+      <p className="mt-2 text-neutral-600">
+        {me.trial_replies_left > 0
+          ? `You have ${me.trial_replies_left} free messages left. After that, your assistant needs your own key. Adding a key now ends the free messages.`
+          : "Your assistant uses your own key to write its replies."}
+      </p>
       <ul className="mt-4 divide-y divide-neutral-200">
         {keys.map((key) => (
           <li key={key.id} className="flex items-center justify-between gap-4 py-2">

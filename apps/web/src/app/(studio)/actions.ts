@@ -57,6 +57,17 @@ export async function addDocument(botId: string, form: FormData): Promise<Result
   });
 }
 
+export async function updateDocument(
+  botId: string,
+  documentId: string,
+  form: FormData,
+): Promise<Result> {
+  const body = { title: form.get("title"), content: form.get("content") };
+  const result = await save("PUT", `/v1/documents/${documentId}`, body);
+  if (result.error) return result;
+  redirect(`/bots/${botId}`);
+}
+
 export async function retryDocument(id: string): Promise<Result> {
   return save("POST", `/v1/documents/${id}/retry`);
 }

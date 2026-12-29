@@ -100,8 +100,8 @@ The embedding model is chosen in settings and is the same for all customers. See
 - The catalogue is a reviewed file listing provider, model ID, context size, price, and streaming and tool support.
 - Owners see only models that match a saved key and support tools and streaming.
 - An invalid key or exhausted credit shows visitors a polite unavailable message and emails the owner at most once a day.
-- **Free trial:** each workspace gets 30 bot replies in total on our key, using one low-cost model. The count never resets.
-- After the trial the bot pauses until the owner adds a key. Once a key is added, we never switch back to ours.
+- **Free trial:** each workspace gets 10 bot replies in total on our key, using one low-cost model. The count never resets.
+- Owners can add their own key at any time. After the trial the bot pauses until they do. Once a key is added, we never switch back to ours.
 - A daily cap across all trials protects our bill. If it is reached, trials pause until the next day.
 
 ### 4.4 `bots`
@@ -173,7 +173,7 @@ Limits are entitlements on the workspace, not `if plan == ...` checks in code.
 | Messages per IP address, per bot | 60 per hour |
 | API requests per bot API key | 60 per minute |
 | Messages per bot, all channels | 500 per day |
-| Free trial replies per workspace | 30 in total |
+| Free trial replies per workspace | 10 in total |
 | Free trial replies, whole platform | 500 per day |
 
 ## 5. Data model
@@ -182,7 +182,8 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 
 | Table | Main fields |
 |---|---|
-| `tenants` | name, status, entitlements |
+| `tenants` | name, status, entitlements, trial replies left |
+| `trial_days` | day, replies (one platform-wide total, not tenant data) |
 | `memberships` | tenant_id, user_id, role |
 | `provider_credentials` | tenant_id, provider, ciphertext, wrapped_key, last4, status |
 | `bots` | tenant_id, public_id, draft_config, live_version_id, status |

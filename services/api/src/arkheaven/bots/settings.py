@@ -33,7 +33,7 @@ class BotSettings(BaseModel):
     languages: list[Language] = Field(
         default=["english", "hindi", "hinglish"], min_length=1, max_length=3
     )
-    model: ModelChoice | None = None  # None means the free trial model
+    model: ModelChoice | None = None  # None means we choose
     colour: str = Field(default="#1f2937", pattern=r"^#[0-9a-fA-F]{6}$")
     allowed_domains: list[Annotated[str, AfterValidator(clean_domain)]] = Field(
         default=[], max_length=20

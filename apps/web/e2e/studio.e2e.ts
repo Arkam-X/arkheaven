@@ -51,12 +51,7 @@ test("an owner sets up an assistant and chats with it on a phone", async ({ page
   await expectNoSidewaysScroll(page);
 
   await page.getByRole("link", { name: "Try it" }).click();
-  await page.getByLabel("Key", { exact: true }).fill("bad-key-for-browser-tests");
-  await page.getByRole("button", { name: "Save key" }).click();
-  await expect(page.getByText("The provider rejected this key.")).toBeVisible();
-  await page.getByLabel("Key", { exact: true }).fill("good-key-for-browser-tests");
-  await page.getByRole("button", { name: "Save key" }).click();
-
+  await expect(page.getByText("Free messages left: 10.")).toBeVisible();
   const chat = page.getByRole("log");
   await expect(chat).toContainText("Namaste! Ask me anything.");
   await page.getByLabel("Your message").fill("Do you deliver?");
@@ -67,6 +62,7 @@ test("an owner sets up an assistant and chats with it on a phone", async ({ page
   await expect(chat).toContainText("Yes, we deliver within 5 km.");
   await expect(chat).toContainText("From your facts: Delivery");
   await expect(chat).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByText("Free messages left: 9.")).toBeVisible();
 
   await page.getByLabel("Your message").fill("Is there parking?");
   await page.getByLabel("Your message").press("Enter");
@@ -77,7 +73,7 @@ test("an owner sets up an assistant and chats with it on a phone", async ({ page
   await expect(chat).not.toContainText("parking");
 });
 
-test("an owner removes a fact and a key, and logs out", async ({ page }) => {
+test("an owner edits and deletes a fact, changes keys and logs out", async ({ page }) => {
   page.on("dialog", (dialog) => dialog.accept());
   await logIn(page);
   await page.getByRole("radio", { name: "Clinic" }).check();
@@ -86,13 +82,24 @@ test("an owner removes a fact and a key, and logs out", async ({ page }) => {
 
   await page.getByRole("radio", { name: "Question and answer" }).check();
   await page.getByLabel("Question", { exact: true }).fill("क्या पार्किंग है?");
-  await page.getByLabel("Answer", { exact: true }).fill("हाँ, दुकान के पीछे।");
+  await page.getByRole("textbox", { name: "Answer", exact: true }).fill("हाँ, दुकान के पीछे।");
   await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("link", { name: "Edit क्या पार्किंग है?" }).click();
+  await expect(page.getByLabel("Question", { exact: true })).toHaveValue("क्या पार्किंग है?");
+  await page.getByRole("textbox", { name: "Answer", exact: true }).fill("नहीं।");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("link", { name: "Edit क्या पार्किंग है?" }).click();
+  await expect(page.getByRole("textbox", { name: "Answer", exact: true })).toHaveValue("नहीं।");
+  await page.getByRole("link", { name: "Cancel" }).click();
   await page.getByRole("button", { name: "Delete क्या पार्किंग है?" }).click();
   await expect(page.getByText("क्या पार्किंग है?")).toBeHidden();
 
   await page.getByRole("link", { name: "Account" }).click();
+  await expect(page.getByText("You have 10 free messages left.")).toBeVisible();
   await page.getByLabel("AI provider").selectOption("openrouter");
+  await page.getByLabel("Key", { exact: true }).fill("bad-key-for-browser-tests");
+  await page.getByRole("button", { name: "Save key" }).click();
+  await expect(page.getByText("The provider rejected this key.")).toBeVisible();
   await page.getByLabel("Key", { exact: true }).fill("good-key-for-browser-tests");
   await page.getByRole("button", { name: "Save key" }).click();
   await expect(page.getByText("OpenRouter, ends in ests")).toBeVisible();
@@ -100,6 +107,17 @@ test("an owner removes a fact and a key, and logs out", async ({ page }) => {
   await page.getByRole("button", { name: "Remove the OpenRouter key" }).click();
   await expect(page.getByText("ends in ests")).toBeHidden();
 
+  // Adding a key ended the free messages, so the chat now asks for one.
+  await page.getByRole("link", { name: "Arkheaven" }).click();
+  await page.getByRole("link", { name: "Try it" }).click();
+  await page.getByLabel("Key", { exact: true }).fill("good-key-for-browser-tests");
+  await page.getByRole("button", { name: "Save key" }).click();
+  await page.getByLabel("Your message").fill("Is there parking?");
+  await page.getByLabel("Your message").press("Enter");
+  await expect(page.getByRole("log")).toContainText("I do not know about parking.");
+  await expect(page.getByText("Free messages left")).toBeHidden();
+
+  await page.getByRole("link", { name: "Account" }).click();
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL("/login");
   await page.goto("/account");
