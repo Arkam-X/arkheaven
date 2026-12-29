@@ -193,7 +193,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `imports` | tenant_id, bot_id, url, status, error, pages found |
 | `chunks` | tenant_id, bot_id, document_id, text, heading, embedding, search fields |
 | `conversations` | tenant_id, bot_id, visitor_id (task 21), channel, active_run_id, lease_until |
-| `messages` | tenant_id, conversation_id, role, content, sources |
+| `messages` | tenant_id, conversation_id, position, role, content, sources |
 | `runs` | tenant_id, conversation_id, bot_version_id, status, error, started_at, finished_at |
 | `usage_events` | tenant_id, run_id, provider, model, input_tokens, output_tokens, est_cost |
 | `api_keys` | tenant_id, bot_id, name, prefix, key_hash, last_used_at, revoked_at |

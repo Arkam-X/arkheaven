@@ -256,7 +256,7 @@ async def _load_history(session: TenantSession, conversation_id: UUID) -> list[d
     query = (
         select(Message)
         .where(Message.conversation_id == conversation_id)
-        .order_by(Message.created_at.desc())
+        .order_by(Message.position.desc())
         .limit(HISTORY_LENGTH)
     )
     latest_first = (await session.scalars(query)).all()

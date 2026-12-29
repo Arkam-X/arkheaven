@@ -72,7 +72,7 @@ def send(
 
 
 def messages(admin: psycopg.Connection, conversation_id: Any) -> list[tuple[Any, ...]]:
-    query = "select role, content from app.messages where conversation_id = %s order by created_at"
+    query = "select role, content from app.messages where conversation_id = %s order by position"
     return admin.execute(query, [conversation_id]).fetchall()
 
 
@@ -146,6 +146,25 @@ def test_conversation_remembers_earlier_messages(
 
     system, *rest = json.loads(requests[-1].content)["messages"]
     assert [m["content"] for m in rest] == ["Do you have chai?", "Hi", "How much?"]
+
+
+def test_history_stays_in_order_when_the_clock_goes_back(
+    client: TestClient, owner: dict[str, str], url: str, serve: Serve, admin: psycopg.Connection
+) -> None:
+    requests = serve(provider(lambda request: text_reply("Yes")))
+    conversation_id = send(client, owner, url, "First")[-1][1]["conversation_id"]
+    admin.execute(
+        "update app.messages set created_at = now() + interval '1 hour' where conversation_id = %s",
+        [conversation_id],
+    )
+    send(client, owner, url, "Second", conversation_id=conversation_id)
+    send(client, owner, url, "Third", conversation_id=conversation_id)
+    sent = [m["content"] for m in json.loads(requests[-1].content)["messages"]]
+    assert [text for text in sent if text in ("First", "Second", "Third")] == [
+        "First",
+        "Second",
+        "Third",
+    ]
 
 
 def test_provider_error_is_reported_and_the_chat_continues(
