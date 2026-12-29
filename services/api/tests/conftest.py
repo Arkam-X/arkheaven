@@ -69,7 +69,12 @@ def anyio_backend() -> tuple[str, dict[str, object]]:
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    with TestClient(app, raise_server_exceptions=False, backend_options=LOOP_OPTIONS) as client:
+    with TestClient(
+        app,
+        raise_server_exceptions=False,
+        backend_options=LOOP_OPTIONS,
+        client=("203.0.113.7", 50000),
+    ) as client:
         yield client
 
 

@@ -76,3 +76,16 @@ async def test_message_counts_stay_with_their_tenant() -> None:
             async with tenant_session(salon) as session:
                 await count_message(session, tenant_id, bot.id, {})
     await engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_public_lookup_gives_away_only_ids() -> None:
+    cafe = await get_or_create_workspace(uuid4())
+    async with tenant_session(cafe) as session:
+        bot = await create_bot(session, cafe, BotSettings())
+    async with engine.connect() as conn:
+        found = await conn.execute(
+            text("select * from app.bot_for_public_id(:id)"), {"id": bot.public_id}
+        )
+        assert [dict(row) for row in found.mappings()] == [{"tenant_id": cafe, "bot_id": bot.id}]
+    await engine.dispose()

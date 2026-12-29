@@ -27,9 +27,12 @@ class Message(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, server_default=FetchedValue())
     tenant_id: Mapped[UUID]
     conversation_id: Mapped[UUID]
+    client_id: Mapped[UUID | None]
     role: Mapped[str]
     content: Mapped[str]
     sources: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    # Sort by this, not by time: a server's clock can go back.
+    position: Mapped[int] = mapped_column(server_default=FetchedValue())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=FetchedValue()
     )

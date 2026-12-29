@@ -113,7 +113,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: visitor, IP, API key and daily bot limits hold under parallel requests; a suspended bot or tenant cannot reply; IP addresses are stored only as keyed hashes.
   - Verify: parallel integration tests.
   - Files: `api/channels/limits.py`, `api/core/entitlements.py`, migration
-- [ ] **21. Visitor sessions and public chat** (M, depends on: 20)
+- [x] **21. Visitor sessions and public chat** (M, depends on: 20)
   - Acceptance: signed tokens expire and work for one bot; visitors read only their own conversation; retried messages are not processed twice.
   - Verify: tests with expired, altered and wrong-bot tokens.
   - Files: `api/channels/sessions.py`, `public_routes.py`, `api/runtime/service.py`
