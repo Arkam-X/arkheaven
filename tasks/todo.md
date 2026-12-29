@@ -65,7 +65,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: vector and keyword results are fused; results only come from the bot's own knowledge; eval targets are met through the real search code.
   - Verify: unit tests; run the evals.
   - Files: `api/knowledge/search.py`, `evals/run.py`, `docs/adr/0002-search.md`, migration
-- [ ] **12. Agent loop** (M, depends on: 8, 11)
+- [x] **12. Agent loop** (M, depends on: 8, 11)
   - Acceptance: `run_agent()` searches, calls the model, runs only permitted tools and streams events; it stops at the call, time and token limits; unsupported questions lead to the contact form.
   - Verify: unit tests with a fake model, including one that keeps calling tools; one run of `evals/answers.py` with a real model, which must offer the form for 90% of unanswerable questions.
   - Files: `api/runtime/agent.py`, `prompt.py`, `tools.py`, `events.py`, `evals/answers.py`
@@ -73,8 +73,8 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: the draft bot answers over SSE; messages, sources and usage are saved (the version is added in task 19); a second message during a run gets 409, and a crashed run's lease expires.
   - Verify: integration tests for concurrency, disconnects and provider errors.
   - Files: `api/runtime/service.py`, `models.py`, `routes.py`, migration
-- [ ] **14. Studio setup and test screen** (M, depends on: 13)
-  - Acceptance: an owner picks a template, types facts, chats on the free trial or their own key; sources are shown; it works on a phone-sized screen.
+- [x] **14. Studio setup and test screen** (M, depends on: 13)
+  - Acceptance: an owner picks a template, types facts and chats using their own key (the free trial comes with its limits in task 20); sources are shown; it works on a phone-sized screen.
   - Verify: Playwright with the fake provider; try it by hand.
   - Files: setup page, behaviour form, knowledge text form, chat component
 
@@ -96,7 +96,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Verify: tests against a local sample site; import one real site you have permission to use.
   - Files: `api/knowledge/crawler.py`, `extract.py`, `imports.py`, migration
 - [ ] **18. Knowledge screen** (M, depends on: 14, 15, 17)
-  - Acceptance: owners import, upload, review, retry and delete sources; status updates without a refresh; deleted content stops appearing in answers at once.
+  - Acceptance: owners import, upload, review, edit, retry and delete sources; status updates without a refresh; deleted content stops appearing in answers at once.
   - Verify: Playwright.
   - Files: knowledge page, import dialog, upload component, source list
 
@@ -110,7 +110,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Verify: `pytest -k publish`; edit a draft and confirm the live bot is unchanged.
   - Files: `api/bots/versions.py`, `routes.py`, publish bar, migration
 - [ ] **20. Limits and suspension** (M, depends on: 19)
-  - Acceptance: visitor, IP, API key and daily bot limits hold under parallel requests; the free trial stops at 30 replies and at the platform's daily cap; a suspended bot or tenant cannot reply; IP addresses are stored only as keyed hashes.
+  - Acceptance: visitor, IP, API key and daily bot limits hold under parallel requests; owners without a key can chat on the free trial, which stops at 30 replies and at the platform's daily cap; a suspended bot or tenant cannot reply; IP addresses are stored only as keyed hashes.
   - Verify: parallel integration tests.
   - Files: `api/channels/limits.py`, `api/core/entitlements.py`, migration
 - [ ] **21. Visitor sessions and public chat** (M, depends on: 20)

@@ -13,7 +13,9 @@ from fastapi.testclient import TestClient
 from arkheaven.core.db import engine
 from arkheaven.knowledge.embeddings import DIMENSIONS
 from arkheaven.main import app
-from arkheaven.runtime.service import ConversationBusy, open_reply
+from arkheaven.models.client import ModelError
+from arkheaven.runtime.events import Done
+from arkheaven.runtime.service import ConversationBusy, open_reply, write_reply
 
 pytestmark = pytest.mark.usefixtures("signing_key", "database")
 
@@ -234,6 +236,31 @@ async def test_only_one_of_many_simultaneous_messages_gets_through(
     await engine.dispose()
     client.__enter__()
     assert results.count(True) == 1
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("status", [200, 401])
+async def test_conversation_is_free_before_the_visitor_hears_the_reply_ended(
+    client: TestClient,
+    ids: tuple[UUID, UUID],
+    serve: Serve,
+    admin: psycopg.Connection,
+    status: int,
+) -> None:
+    client.__exit__(None, None, None)
+    serve(provider(lambda request: text_reply("Yes") if status == 200 else httpx2.Response(401)))
+    async with open_reply(*ids, "test", None, "Open?") as reply:
+        try:
+            async for event in write_reply(reply):
+                if isinstance(event, Done):
+                    assert is_free(admin, reply.conversation_id)
+        except ModelError:
+            assert is_free(admin, reply.conversation_id)
+    await engine.dispose()
+    client.__enter__()
+    assert runs(admin, reply.conversation_id) == [
+        ("done", None) if status == 200 else ("failed", "key_rejected")
+    ]
 
 
 @pytest.mark.anyio

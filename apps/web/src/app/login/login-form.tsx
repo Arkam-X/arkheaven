@@ -49,12 +49,12 @@ export function LoginForm() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="mt-1 block w-full rounded-md border border-neutral-400 px-3 py-2"
+          className="input"
         />
       </label>
       <button
         disabled={status === "sending"}
-        className="w-full rounded-md bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-60"
+        className="button w-full"
       >
         {status === "sending" ? "Sending..." : "Email me a login link"}
       </button>
@@ -62,7 +62,7 @@ export function LoginForm() {
         <button
           type="button"
           onClick={logInWithGoogle}
-          className="w-full rounded-md border border-neutral-400 px-4 py-2 font-medium"
+          className="button-plain w-full"
         >
           Continue with Google
         </button>
