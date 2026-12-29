@@ -45,6 +45,13 @@ uv run pytest
 
 Tests use a separate database, `arkheaven_test`, which is recreated on every run.
 
+The browser tests need Chrome, Supabase and Ollama. They start their own API, worker and web app
+with a fake AI provider, and create test accounts in your local database:
+
+```powershell
+corepack pnpm --filter web exec playwright test
+```
+
 ## See tenant isolation for yourself
 
 Open the database as the restricted app user:

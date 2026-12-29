@@ -59,6 +59,7 @@ class Reply:
     sources: list[dict[str, Any]] = field(default_factory=list, repr=False)
     usage: Done | None = None
     error: str | None = None
+    saved: bool = False
 
 
 @asynccontextmanager
@@ -71,8 +72,7 @@ async def open_reply(
     try:
         yield reply
     finally:
-        async with tenant_session(tenant_id) as session:
-            await _finish(session, reply)
+        await _save(reply)
 
 
 async def write_reply(reply: Reply) -> AsyncGenerator[Event]:
@@ -94,12 +94,12 @@ async def write_reply(reply: Reply) -> AsyncGenerator[Event]:
                     reply.sources = describe_sources(event)
                 elif isinstance(event, Done):
                     reply.usage = event
+                    # Before the visitor hears that the reply is done, so they can write again.
+                    await _save(reply)
                 yield event
-    except AppError as exc:
-        reply.error = exc.code
-        raise
-    except Exception:
-        reply.error = "internal_error"
+    except Exception as exc:
+        reply.error = exc.code if isinstance(exc, AppError) else "internal_error"
+        await _save(reply)
         raise
 
 
@@ -203,6 +203,14 @@ async def _load_history(session: TenantSession, conversation_id: UUID) -> list[d
     )
     latest_first = (await session.scalars(query)).all()
     return [{"role": m.role, "content": m.content} for m in reversed(latest_first)]
+
+
+async def _save(reply: Reply) -> None:
+    if reply.saved:
+        return
+    async with tenant_session(reply.tenant_id) as session:
+        await _finish(session, reply)
+    reply.saved = True
 
 
 async def _finish(session: TenantSession, reply: Reply) -> None:

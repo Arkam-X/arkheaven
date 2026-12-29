@@ -1,0 +1,82 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import { ApiError, callApi, type Bot } from "@/lib/api";
+import { getToken } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+import type { Result } from "@/lib/use-save";
+
+/** Calls the API and updates the page. Returns the API's message if it refuses. */
+async function save(method: string, path: string, body?: unknown, seconds?: number): Promise<Result> {
+  try {
+    await callApi(await getToken(), path, { method, body, seconds });
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+  refresh();
+  return {};
+}
+
+function messageFor(error: unknown): string {
+  if (!(error instanceof ApiError)) throw error;
+  // The API describes these for developers, not for owners.
+  return error.status === 422 ? "Please check what you typed and try again." : error.message;
+}
+
+export async function createBot(form: FormData): Promise<Result> {
+  const body = { name: form.get("name"), template: form.get("template") };
+  let bot: Bot;
+  try {
+    bot = await callApi<Bot>(await getToken(), "/v1/bots", { method: "POST", body });
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+  redirect(`/bots/${bot.id}`);
+}
+
+export async function saveBehaviour(botId: string, form: FormData): Promise<Result> {
+  const languages = form.getAll("languages");
+  if (!languages.length) return { error: "Choose at least one language." };
+  const model = String(form.get("model"));
+  return save("PATCH", `/v1/bots/${botId}`, {
+    name: form.get("name"),
+    welcome_message: form.get("welcome_message"),
+    tone: form.get("tone"),
+    instructions: form.get("instructions"),
+    languages,
+    model: model ? JSON.parse(model) : null,
+  });
+}
+
+export async function addDocument(botId: string, form: FormData): Promise<Result> {
+  return save("POST", `/v1/bots/${botId}/documents`, {
+    source_type: form.get("source_type"),
+    title: form.get("title"),
+    content: form.get("content"),
+  });
+}
+
+export async function retryDocument(id: string): Promise<Result> {
+  return save("POST", `/v1/documents/${id}/retry`);
+}
+
+export async function deleteDocument(id: string): Promise<Result> {
+  return save("DELETE", `/v1/documents/${id}`);
+}
+
+export async function saveKey(form: FormData): Promise<Result> {
+  // The API tries the key with the provider first, which can take a while.
+  const body = { provider: form.get("provider"), key: String(form.get("key")).trim() };
+  return save("POST", "/v1/credentials", body, 70);
+}
+
+export async function deleteKey(id: string): Promise<Result> {
+  return save("DELETE", `/v1/credentials/${id}`);
+}
+
+export async function logOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/login");
+}

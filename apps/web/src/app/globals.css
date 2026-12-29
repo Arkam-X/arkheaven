@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+@theme {
+  --color-brand: #0b5d46;
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 py-2 font-medium text-white disabled:opacity-60;
+  }
+  .button-plain {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-400 px-4 py-2 font-medium disabled:opacity-60;
+  }
+  .input {
+    @apply mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2;
+  }
+}
