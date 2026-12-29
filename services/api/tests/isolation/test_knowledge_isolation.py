@@ -35,6 +35,9 @@ def test_owner_cannot_reach_another_owners_text(client: TestClient) -> None:
     choose = f"/v1/imports/{site['id']}/documents"
     assert client.post(imports_url, headers=salon, json={"url": "shop.test"}).status_code == 404
     assert client.get(f"/v1/imports/{site['id']}", headers=salon).status_code == 404
+    assert client.get(imports_url, headers=salon).status_code == 404
+    assert client.delete(f"/v1/imports/{site['id']}", headers=salon).status_code == 404
+    assert client.delete(f"/v1/bots/{bot['id']}/pages", headers=salon).status_code == 404
     assert client.post(choose, headers=salon, json={"urls": ["x"]}).status_code == 404
     assert client.get(url, headers=salon).status_code == 404
     assert client.put(url, headers=salon, json=TEXT).status_code == 404

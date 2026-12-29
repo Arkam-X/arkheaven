@@ -68,6 +68,28 @@ export async function updateDocument(
   redirect(`/bots/${botId}`);
 }
 
+export async function uploadFile(botId: string, form: FormData): Promise<Result> {
+  const file = form.get("file") as File;
+  const path = `/v1/bots/${botId}/files?name=${encodeURIComponent(file.name)}`;
+  return save("POST", path, file, 60);
+}
+
+export async function startImport(botId: string, form: FormData): Promise<Result> {
+  return save("POST", `/v1/bots/${botId}/imports`, { url: form.get("url") });
+}
+
+export async function dismissImport(id: string): Promise<Result> {
+  return save("DELETE", `/v1/imports/${id}`);
+}
+
+export async function addPages(importId: string, urls: string[]): Promise<Result> {
+  return save("POST", `/v1/imports/${importId}/documents`, { urls });
+}
+
+export async function deleteAllPages(botId: string): Promise<Result> {
+  return save("DELETE", `/v1/bots/${botId}/pages`);
+}
+
 export async function retryDocument(id: string): Promise<Result> {
   return save("POST", `/v1/documents/${id}/retry`);
 }

@@ -105,6 +105,14 @@ async def delete_document(session: TenantSession, document_id: UUID) -> None:
         raise NotFound("document")
 
 
+async def delete_pages(session: TenantSession, bot_id: UUID) -> None:
+    """Delete everything that was imported from websites."""
+    await get_bot(session, bot_id)
+    await session.execute(
+        delete(Document).where(Document.bot_id == bot_id, Document.source_type == "page")
+    )
+
+
 async def add_and_index(session: TenantSession, document: Document) -> None:
     session.add(document)
     await session.flush()

@@ -95,7 +95,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: finds up to 50 same-domain pages and respects robots.txt; the owner chooses pages before indexing; JavaScript-only pages are flagged.
   - Verify: tests against a local sample site; import one real site you have permission to use.
   - Files: `api/knowledge/crawler.py`, `extract.py`, `imports.py`, migration
-- [ ] **18. Knowledge screen** (M, depends on: 14, 15, 17)
+- [x] **18. Knowledge screen** (M, depends on: 14, 15, 17)
   - Acceptance: owners import, upload, review, retry and delete sources; status updates without a refresh; deleted content stops appearing in answers at once.
   - Verify: Playwright.
   - Files: knowledge page, import dialog, upload component, source list

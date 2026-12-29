@@ -123,3 +123,69 @@ test("an owner edits and deletes a fact, changes keys and logs out", async ({ pa
   await page.goto("/account");
   await expect(page).toHaveURL("/login");
 });
+
+test("an owner uploads files and imports a website", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  await logIn(page);
+  await page.getByRole("radio", { name: "Shop" }).check();
+  await page.getByLabel("Name your assistant").fill("Shop help");
+  await page.getByRole("button", { name: "Create assistant" }).click();
+  const ready = page.getByText("Ready", { exact: true });
+
+  await page.getByRole("radio", { name: "File" }).check();
+  const file = page.getByLabel("File", { exact: false }).and(page.locator("[type=file]"));
+  await file.setInputFiles({
+    name: "मेनू.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Samosa Rs 20"),
+  });
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(ready).toBeVisible({ timeout: 20_000 });
+  await expect(file).toHaveValue("");
+  await page.getByRole("link", { name: "View मेनू.txt" }).click();
+  await expect(page.getByText("Samosa Rs 20")).toBeVisible();
+  await page.getByRole("link", { name: "Back" }).click();
+
+  await page.getByRole("radio", { name: "File" }).check();
+  await file.setInputFiles("../../services/api/tests/files/locked.pdf");
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(page.getByText("This PDF needs a password.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Try again: locked.pdf" })).toBeVisible();
+  await page.getByRole("button", { name: "Delete locked.pdf" }).click();
+  await expect(page.getByText("locked.pdf")).toBeHidden();
+
+  await file.setInputFiles({
+    name: "big.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.alloc(10 * 1024 * 1024 + 1, "a"),
+  });
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(page.getByText("larger than 10 MB")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+
+  await page.getByRole("radio", { name: "Website" }).check();
+  await page.getByLabel("Website address").fill("www.nothing.test");
+  await page.getByRole("button", { name: "Find pages" }).click();
+  await expect(page.getByText("We could not open this page.")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Dismiss the pages of www.nothing.test" }).click();
+  await expect(page.getByText("We could not open this page.")).toBeHidden();
+
+  await page.getByLabel("Website address").fill("shop.test");
+  await page.getByRole("button", { name: "Find pages" }).click();
+  await expect(page.getByRole("checkbox", { name: "Menu" })).toBeChecked({ timeout: 20_000 });
+  await expect(page.getByRole("checkbox", { name: "Book" })).toBeDisabled();
+  await expect(page.getByText("This page needs JavaScript")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Offers" }).uncheck();
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: "Add 2 pages" }).click();
+  await expect(page.getByRole("button", { name: "Add 2 pages" })).toBeHidden();
+  await expect(ready).toHaveCount(3, { timeout: 20_000 });
+  await expect(page.getByText("Offers")).toBeHidden();
+  await page.getByRole("link", { name: "View Menu" }).click();
+  await expect(page.getByText("Masala chai Rs 35")).toBeVisible();
+  await page.getByRole("link", { name: "Back" }).click();
+
+  await page.getByRole("button", { name: "Delete all website pages" }).click();
+  await expect(ready).toHaveCount(1);
+  await expect(page.getByText("मेनू.txt")).toBeVisible();
+});
