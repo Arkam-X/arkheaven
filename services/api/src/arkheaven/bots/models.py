@@ -16,9 +16,25 @@ class Bot(Base):
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("app.tenants.id"))
     public_id: Mapped[str]
     draft_config: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    live_version_id: Mapped[UUID | None]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=FetchedValue()
     )
     updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=FetchedValue()
+    )
+
+
+class BotVersion(Base):
+    """The settings of a bot at the moment it was published."""
+
+    __tablename__ = "bot_versions"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, server_default=FetchedValue())
+    tenant_id: Mapped[UUID]
+    bot_id: Mapped[UUID]
+    number: Mapped[int]
+    config: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    published_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=FetchedValue()
     )

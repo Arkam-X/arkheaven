@@ -108,7 +108,7 @@ The embedding model is chosen in settings and is the same for all customers. See
 - Settings: name, welcome message, tone, instructions, languages, model, knowledge, colour, logo, allowed domains, alert email.
 - Templates: cafe, clinic, salon, shop, services. A template only prefills settings. The clinic template tells the bot not to give medical advice.
 - Edits change the draft. Publishing creates an immutable version and makes it live.
-- Rollback points the bot at an earlier version. Unpublishing stops replies immediately.
+- Rollback points the bot at an earlier version and sets the draft back to it, so the owner edits what is live. Unpublishing stops replies immediately.
 - Knowledge is shared by all versions of a bot: content edits go live once indexed. Rollback restores settings, not old content. The Studio says so.
 
 ### 4.5 `knowledge`
@@ -186,7 +186,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `trial_days` | day, replies (one platform-wide total, not tenant data) |
 | `memberships` | tenant_id, user_id, role |
 | `provider_credentials` | tenant_id, provider, ciphertext, wrapped_key, last4, status |
-| `bots` | tenant_id, public_id, draft_config, live_version_id, status |
+| `bots` | tenant_id, public_id, draft_config, live_version_id, status (task 20) |
 | `bot_versions` | tenant_id, bot_id, number, config, published_at |
 | `documents` | tenant_id, bot_id, source_type, url, title, content, status, error, embedding_model |
 | `document_files` | tenant_id, bot_id, document_id, data |
@@ -194,7 +194,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `chunks` | tenant_id, bot_id, document_id, text, heading, embedding, search fields |
 | `conversations` | tenant_id, bot_id, visitor_id (task 21), channel, active_run_id, lease_until |
 | `messages` | tenant_id, conversation_id, role, content, sources |
-| `runs` | tenant_id, conversation_id, bot_version_id (task 19), status, error, started_at, finished_at |
+| `runs` | tenant_id, conversation_id, bot_version_id, status, error, started_at, finished_at |
 | `usage_events` | tenant_id, run_id, provider, model, input_tokens, output_tokens, est_cost |
 | `api_keys` | tenant_id, bot_id, name, prefix, key_hash, last_used_at, revoked_at |
 | `rate_counters` | tenant_id, bot_id, scope, subject_hash, window_start, count |
@@ -215,7 +215,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | Credentials | `GET, POST /v1/credentials`; `DELETE /v1/credentials/{id}` |
 | Models | `GET /v1/models` |
 | Bots | `GET, POST /v1/bots`; `GET, PATCH, DELETE /v1/bots/{id}` |
-| Publishing | `POST /v1/bots/{id}/publish`, `/rollback`, `/unpublish` |
+| Publishing | `POST /v1/bots/{id}/publish`, `/rollback`, `/unpublish`; `GET /v1/bots/{id}/versions` |
 | Knowledge | `GET, POST /v1/bots/{id}/documents`; `POST /v1/bots/{id}/imports`; `GET, PUT, DELETE /v1/documents/{id}`; `POST /v1/documents/{id}/retry` |
 | API keys | `GET, POST /v1/bots/{id}/api-keys`; `DELETE /v1/api-keys/{id}` |
 | Testing | `POST /v1/bots/{id}/test-messages` (uses the draft) |

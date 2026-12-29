@@ -189,3 +189,38 @@ test("an owner uploads files and imports a website", async ({ page }) => {
   await expect(ready).toHaveCount(1);
   await expect(page.getByText("मेनू.txt")).toBeVisible();
 });
+
+test("an owner publishes, goes back and unpublishes", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  await logIn(page);
+  await page.getByRole("radio", { name: "Salon" }).check();
+  await page.getByLabel("Name your assistant").fill("First name");
+  await page.getByRole("button", { name: "Create assistant" }).click();
+
+  await expect(page.getByText("Not published")).toBeVisible();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("Live", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Publish" })).toBeHidden();
+
+  await page.getByRole("link", { name: "Behaviour" }).click();
+  await page.getByLabel("Name", { exact: true }).fill("Second name");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Visitors do not see your latest settings yet")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: "Publish changes" }).click();
+  await expect(page.getByText("Visitors do not see your latest settings yet")).toBeHidden();
+
+  await page.getByRole("link", { name: "Versions" }).click();
+  await expect(page.getByText("Version 2 · Live")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: "Go back to version 1" }).click();
+  await expect(page.getByText("Version 1 · Live")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "First name" })).toBeVisible();
+  await page.getByRole("link", { name: "Behaviour" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("First name");
+
+  await page.getByRole("link", { name: "Versions" }).click();
+  await page.getByRole("button", { name: "Unpublish" }).click();
+  await expect(page.getByText("Not published")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Publish", exact: true })).toBeVisible();
+});

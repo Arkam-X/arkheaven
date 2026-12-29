@@ -106,7 +106,7 @@ export function BehaviourForm({ bot, models }: { bot: Bot; models: Model[] }) {
         <p className="mt-2 text-neutral-600">You can choose from models your saved keys can use.</p>
       </details>
       {error && <p role="alert" className="text-red-700">{error}</p>}
-      {saved && !saving && <p role="status">Saved.</p>}
+      {saved && !saving && <p role="status">Saved. Visitors see this once you publish.</p>}
       <button disabled={saving} className="button w-full sm:w-auto">
         {saving ? "Saving..." : "Save"}
       </button>

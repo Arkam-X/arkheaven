@@ -49,6 +49,18 @@ export async function saveBehaviour(botId: string, form: FormData): Promise<Resu
   });
 }
 
+export async function publishBot(id: string): Promise<Result> {
+  return save("POST", `/v1/bots/${id}/publish`);
+}
+
+export async function rollBackBot(id: string, number: number): Promise<Result> {
+  return save("POST", `/v1/bots/${id}/rollback`, { number });
+}
+
+export async function unpublishBot(id: string): Promise<Result> {
+  return save("POST", `/v1/bots/${id}/unpublish`);
+}
+
 export async function addDocument(botId: string, form: FormData): Promise<Result> {
   return save("POST", `/v1/bots/${botId}/documents`, {
     source_type: form.get("source_type"),
