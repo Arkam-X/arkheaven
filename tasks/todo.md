@@ -109,7 +109,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: publishing creates an unchangeable version; rollback restores settings; unpublishing stops new replies at once.
   - Verify: `pytest -k publish`; edit a draft and confirm the live bot is unchanged.
   - Files: `api/bots/versions.py`, `routes.py`, publish bar, migration
-- [ ] **20. Limits and suspension** (M, depends on: 19)
+- [x] **20. Limits and suspension** (M, depends on: 19)
   - Acceptance: visitor, IP, API key and daily bot limits hold under parallel requests; a suspended bot or tenant cannot reply; IP addresses are stored only as keyed hashes.
   - Verify: parallel integration tests.
   - Files: `api/channels/limits.py`, `api/core/entitlements.py`, migration
@@ -152,7 +152,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Verify: Playwright; a CSV formula-injection test.
   - Files: conversations page, leads page, overview page, records routes
 - [ ] **29. Retention and deletion** (M, depends on: 28)
-  - Acceptance: old conversations and leads are removed on schedule; deleting a bot removes its files and data; privacy and AI notices are in place.
+  - Acceptance: old conversations, leads and rate counters are removed on schedule; deleting a bot removes its files and data; privacy and AI notices are in place.
   - Verify: integration tests with a changed clock that check database and storage.
   - Files: `api/jobs/retention.py`, `api/bots/deletion.py`, privacy page
 - [ ] **30. Operator tools** (S, depends on: 20)

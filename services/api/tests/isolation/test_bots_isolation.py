@@ -4,12 +4,15 @@ import psycopg
 import pytest
 from conftest import login
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 from arkheaven.bots.service import create_bot
 from arkheaven.bots.settings import BotSettings
 from arkheaven.bots.versions import list_versions, publish
 from arkheaven.core.db import engine, tenant_session
 from arkheaven.identity.service import get_or_create_workspace
+from arkheaven.runtime.limits import count_message
 
 pytestmark = pytest.mark.usefixtures("signing_key", "database")
 
@@ -56,4 +59,20 @@ async def test_versions_stay_with_their_tenant(admin: psycopg.Connection) -> Non
             " (select live_version_id from app.bots where id = %s) where id = %s",
             bots,
         )
+    await engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_message_counts_stay_with_their_tenant() -> None:
+    cafe, salon = [await get_or_create_workspace(uuid4()) for _ in range(2)]
+    async with tenant_session(cafe) as session:
+        bot = await create_bot(session, cafe, BotSettings())
+        await count_message(session, cafe, bot.id, {})
+
+    async with tenant_session(salon) as session:
+        assert await session.scalar(text("select count(*) from app.rate_counters")) == 0
+    for tenant_id in (cafe, salon):
+        with pytest.raises(DBAPIError):
+            async with tenant_session(salon) as session:
+                await count_message(session, tenant_id, bot.id, {})
     await engine.dispose()

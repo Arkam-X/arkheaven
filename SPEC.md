@@ -161,7 +161,7 @@ For each message:
 - Works on a mobile phone.
 
 ### 4.10 Default limits
-Limits are entitlements on the workspace, not `if plan == ...` checks in code.
+Limits are entitlements on the workspace, not `if plan == ...` checks in code. Hours and days are clock hours and days in India, and refused messages are not counted.
 
 | Limit | Default |
 |---|---|
@@ -172,7 +172,7 @@ Limits are entitlements on the workspace, not `if plan == ...` checks in code.
 | Messages per visitor session | 20 per hour |
 | Messages per IP address, per bot | 60 per hour |
 | API requests per bot API key | 60 per minute |
-| Messages per bot, all channels | 500 per day |
+| Messages per bot, all channels, test chat included | 500 per day |
 | Free trial replies per workspace | 10 in total |
 | Free trial replies, whole platform | 500 per day |
 
@@ -186,7 +186,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `trial_days` | day, replies (one platform-wide total, not tenant data) |
 | `memberships` | tenant_id, user_id, role |
 | `provider_credentials` | tenant_id, provider, ciphertext, wrapped_key, last4, status |
-| `bots` | tenant_id, public_id, draft_config, live_version_id, status (task 20) |
+| `bots` | tenant_id, public_id, draft_config, live_version_id, status |
 | `bot_versions` | tenant_id, bot_id, number, config, published_at |
 | `documents` | tenant_id, bot_id, source_type, url, title, content, status, error, embedding_model |
 | `document_files` | tenant_id, bot_id, document_id, data |
