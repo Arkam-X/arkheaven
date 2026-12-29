@@ -17,6 +17,7 @@ class Bot(Base):
     public_id: Mapped[str]
     draft_config: Mapped[dict[str, Any]] = mapped_column(JSONB)
     live_version_id: Mapped[UUID | None]
+    status: Mapped[str] = mapped_column(server_default=FetchedValue())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=FetchedValue()
     )

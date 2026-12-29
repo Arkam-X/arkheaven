@@ -19,11 +19,13 @@ from arkheaven.core.db import TenantSession, tenant_session
 from arkheaven.core.errors import AppError, NotFound
 from arkheaven.credentials.service import get_key, list_credentials
 from arkheaven.credentials.trial import return_trial_reply, use_trial_reply
+from arkheaven.identity.models import Tenant
 from arkheaven.knowledge.search import search
 from arkheaven.models.catalogue import Model, models_for
 from arkheaven.models.client import ModelError
 from arkheaven.runtime.agent import HISTORY_LENGTH, MAX_SECONDS, run_agent
 from arkheaven.runtime.events import Done, Event, Sources, Token
+from arkheaven.runtime.limits import Scope, count_message
 from arkheaven.runtime.models import Conversation, Message, Run, UsageEvent
 
 log = logging.getLogger(__name__)
@@ -45,6 +47,14 @@ class BotNotLive(AppError):
 
     def __init__(self) -> None:
         super().__init__("This assistant is not available right now")
+
+
+class Suspended(AppError):
+    status = 403
+    code = "suspended"
+
+    def __init__(self) -> None:
+        super().__init__("This assistant has been suspended. Contact us to restore it.")
 
 
 class ConversationBusy(AppError):
@@ -79,11 +89,21 @@ class Reply:
 
 @asynccontextmanager
 async def open_reply(
-    tenant_id: UUID, bot_id: UUID, channel: str, conversation_id: UUID | None, question: str
+    tenant_id: UUID,
+    bot_id: UUID,
+    channel: str,
+    conversation_id: UUID | None,
+    question: str,
+    senders: dict[Scope, str] | None = None,
 ) -> AsyncIterator[Reply]:
-    """Claim the conversation for one reply. Saves the result however the reply ends."""
+    """Claim the conversation for one reply. Saves the result however the reply ends.
+
+    Senders are who to count the message for, such as {"visitor": "...", "ip": "..."}.
+    """
     async with tenant_session(tenant_id) as session:
-        reply = await _start(session, tenant_id, bot_id, channel, conversation_id, question)
+        reply = await _start(
+            session, tenant_id, bot_id, channel, conversation_id, question, senders or {}
+        )
     try:
         yield reply
     finally:
@@ -136,13 +156,17 @@ async def _start(
     channel: str,
     conversation_id: UUID | None,
     question: str,
+    senders: dict[Scope, str],
 ) -> Reply:
     bot = await get_bot(session, bot_id)
+    if "suspended" in (bot.status, await session.scalar(select(Tenant.status))):
+        raise Suspended if channel == "test" else BotNotLive
     # Owners test their draft. Visitors always get the published version.
     version = None if channel == "test" else await get_live_version(session, bot)
     if channel != "test" and version is None:
         raise BotNotLive
     settings = BotSettings.model_validate(version.config if version else bot.draft_config)
+    await count_message(session, tenant_id, bot_id, senders)
     own_key = await _choose_model(session, settings)
     choice = own_key or await use_trial_reply(session, tenant_id)
     if choice is None:
