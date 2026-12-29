@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from arkheaven.bots.routes import router as bots_router
+from arkheaven.channels.public_routes import router as public_router
 from arkheaven.core.db import engine
 from arkheaven.core.errors import add_error_handlers
 from arkheaven.credentials.routes import router as credentials_router
@@ -34,6 +35,7 @@ app.include_router(models_router)
 app.include_router(bots_router)
 app.include_router(knowledge_router)
 app.include_router(runtime_router)
+app.include_router(public_router)
 
 
 @app.middleware("http")

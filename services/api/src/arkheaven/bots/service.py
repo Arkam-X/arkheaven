@@ -2,11 +2,11 @@ import secrets
 from collections.abc import Sequence
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 
 from arkheaven.bots.models import Bot
 from arkheaven.bots.settings import BotSettings
-from arkheaven.core.db import TenantSession
+from arkheaven.core.db import TenantSession, engine
 from arkheaven.core.errors import AppError, NotFound
 from arkheaven.identity.limits import LimitReached, lock_and_get_limit
 from arkheaven.models.catalogue import CATALOGUE
@@ -43,6 +43,16 @@ async def get_bot(session: TenantSession, bot_id: UUID, lock: bool = False) -> B
     if bot is None:
         raise NotFound("bot")
     return bot
+
+
+async def find_public_bot(public_id: str) -> tuple[UUID, UUID]:
+    """The workspace and bot behind a public ID."""
+    query = text("select tenant_id, bot_id from app.bot_for_public_id(:public_id)")
+    async with engine.connect() as conn:
+        found = (await conn.execute(query, {"public_id": public_id})).one_or_none()
+    if found is None:
+        raise NotFound("bot")
+    return found.tenant_id, found.bot_id
 
 
 async def update_draft(session: TenantSession, bot_id: UUID, changes: BotSettings) -> Bot:

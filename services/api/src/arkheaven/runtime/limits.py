@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from arkheaven.core.db import TenantSession
 from arkheaven.core.errors import AppError
-from arkheaven.core.settings import settings
+from arkheaven.core.keys import derive_key
 from arkheaven.identity.limits import get_limits
 
 Scope = Literal["visitor", "ip", "api_key", "bot"]
@@ -79,8 +79,7 @@ def hash_subject(bot_id: UUID, scope: Scope, subject: str) -> bytes:
     """Hide who sent a message. Without our key, nobody can find an address by trying them all."""
     if scope == "ip":
         subject = _network(subject)
-    key = settings.credentials_master_key.get_secret_value().encode()
-    return hmac.digest(key, f"rate limit:{bot_id}:{scope}:{subject}".encode(), "sha256")
+    return hmac.digest(derive_key("rate limits"), f"{bot_id}:{scope}:{subject}".encode(), "sha256")
 
 
 def _network(address: str) -> str:

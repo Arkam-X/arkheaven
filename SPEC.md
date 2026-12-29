@@ -151,7 +151,7 @@ For each message:
 - **Bot API keys** work for one bot only, are shown once, are stored as hashes and can be revoked. They are for server-to-server calls and must never go in website code; the Studio says so.
 - Apps that collect leads through the API must show their own consent notice and send its text. Requests without consent are rejected.
 - Allowed domains are enforced in browsers with a per-bot `frame-ancestors` policy.
-- The public ID is not a secret. Visitors get a signed, expiring session token limited to one bot.
+- The public ID is not a secret. Visitors get a signed session token that lasts 24 hours and works for one bot and one conversation.
 - Every chat states that it is an AI assistant and links to a privacy notice.
 
 ### 4.9 `studio`
@@ -192,8 +192,8 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | `document_files` | tenant_id, bot_id, document_id, data |
 | `imports` | tenant_id, bot_id, url, status, error, pages found |
 | `chunks` | tenant_id, bot_id, document_id, text, heading, embedding, search fields |
-| `conversations` | tenant_id, bot_id, visitor_id (task 21), channel, active_run_id, lease_until |
-| `messages` | tenant_id, conversation_id, position, role, content, sources |
+| `conversations` | tenant_id, bot_id, channel, active_run_id, lease_until |
+| `messages` | tenant_id, conversation_id, position, client_id, role, content, sources |
 | `runs` | tenant_id, conversation_id, bot_version_id, status, error, started_at, finished_at |
 | `usage_events` | tenant_id, run_id, provider, model, input_tokens, output_tokens, est_cost |
 | `api_keys` | tenant_id, bot_id, name, prefix, key_hash, last_used_at, revoked_at |
@@ -221,7 +221,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | Testing | `POST /v1/bots/{id}/test-messages` (uses the draft) |
 | Records | `GET /v1/bots/{id}/conversations`; `DELETE /v1/conversations/{id}`; `GET /v1/bots/{id}/leads`; `DELETE /v1/leads/{id}` |
 | Customer REST API | `POST /api/v1/chat`; `POST /api/v1/leads` (bot API key) |
-| Public chat | `POST /public/v1/bots/{public_id}/sessions`; `POST /public/v1/messages`; `POST /public/v1/leads` |
+| Public chat | `POST /public/v1/bots/{public_id}/sessions`; `GET, POST /public/v1/messages`; `POST /public/v1/leads` |
 
 - Chat stream events: `token`, `sources`, `contact_form`, `done`, `error`.
 - Errors use one shape: `{"error": {"code": "...", "message": "...", "request_id": "..."}}`.

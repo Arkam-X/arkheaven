@@ -1,7 +1,7 @@
 """Answers a message in a conversation, and saves what happened."""
 
 import logging
-from collections.abc import AsyncGenerator, AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator, Sequence
 from contextlib import aclosing, asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -11,14 +11,16 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, or_, select, update
+from sqlalchemy.dialects.postgresql import insert
 
+from arkheaven.bots.models import Bot, BotVersion
 from arkheaven.bots.service import get_bot
 from arkheaven.bots.settings import BotSettings
 from arkheaven.bots.versions import get_live_version
 from arkheaven.core.db import TenantSession, tenant_session
 from arkheaven.core.errors import AppError, NotFound
 from arkheaven.credentials.service import get_key, list_credentials
-from arkheaven.credentials.trial import return_trial_reply, use_trial_reply
+from arkheaven.credentials.trial import TrialPaused, return_trial_reply, use_trial_reply
 from arkheaven.identity.models import Tenant
 from arkheaven.knowledge.search import search
 from arkheaven.models.catalogue import Model, models_for
@@ -65,6 +67,14 @@ class ConversationBusy(AppError):
         super().__init__("Wait for the current reply to finish")
 
 
+class AlreadySent(AppError):
+    status = 409
+    code = "already_sent"
+
+    def __init__(self) -> None:
+        super().__init__("This message was already received")
+
+
 @dataclass
 class Reply:
     """A reply being written."""
@@ -72,6 +82,7 @@ class Reply:
     run_id: UUID
     tenant_id: UUID
     bot_id: UUID
+    channel: str
     conversation_id: UUID
     settings: BotSettings
     model: Model
@@ -95,15 +106,30 @@ async def open_reply(
     conversation_id: UUID | None,
     question: str,
     senders: dict[Scope, str] | None = None,
+    client_id: UUID | None = None,
 ) -> AsyncIterator[Reply]:
     """Claim the conversation for one reply. Saves the result however the reply ends.
 
     Senders are who to count the message for, such as {"visitor": "...", "ip": "..."}.
+    A message with a client_id is answered once, however often it is sent.
     """
-    async with tenant_session(tenant_id) as session:
-        reply = await _start(
-            session, tenant_id, bot_id, channel, conversation_id, question, senders or {}
-        )
+    try:
+        async with tenant_session(tenant_id) as session:
+            reply = await _start(
+                session,
+                tenant_id,
+                bot_id,
+                channel,
+                conversation_id,
+                question,
+                senders or {},
+                client_id,
+            )
+    except (KeyNeeded, TrialPaused, Suspended):
+        # Only the owner can do something about these, so visitors do not hear the reason.
+        if channel == "test":
+            raise
+        raise BotNotLive from None
     try:
         yield reply
     finally:
@@ -135,10 +161,12 @@ async def write_reply(reply: Reply) -> AsyncGenerator[Event]:
     except Exception as exc:
         reply.error = exc.code if isinstance(exc, AppError) else "internal_error"
         await _save(reply)
-        if reply.is_trial and isinstance(exc, ModelError) and exc.problem != "unavailable":
-            # Owners cannot fix our key, so do not tell them to.
-            log.error("the free trial key failed: %s", exc.code)
-            raise ModelError("unavailable") from None
+        if isinstance(exc, ModelError) and exc.problem != "unavailable":
+            if reply.is_trial:
+                log.error("the free trial key failed: %s", exc.code)
+            # Owners cannot fix our key, and visitors cannot fix the owner's.
+            if reply.is_trial or reply.channel != "test":
+                raise ModelError("unavailable") from None
         raise
 
 
@@ -149,6 +177,31 @@ def describe_sources(sources: Sources) -> list[dict[str, Any]]:
     ]
 
 
+async def check_live(session: TenantSession, bot_id: UUID) -> tuple[Bot, BotVersion]:
+    """The bot and the version visitors talk to, unless it is not available to them."""
+    bot = await get_bot(session, bot_id)
+    version = await get_live_version(session, bot)
+    if version is None or await _is_suspended(session, bot):
+        raise BotNotLive
+    return bot, version
+
+
+async def _is_suspended(session: TenantSession, bot: Bot) -> bool:
+    return "suspended" in (bot.status, await session.scalar(select(Tenant.status)))
+
+
+async def list_messages(
+    session: TenantSession, bot_id: UUID, conversation_id: UUID
+) -> Sequence[Message]:
+    query = (
+        select(Message)
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .where(Conversation.id == conversation_id, Conversation.bot_id == bot_id)
+        .order_by(Message.position)
+    )
+    return (await session.scalars(query)).all()
+
+
 async def _start(
     session: TenantSession,
     tenant_id: UUID,
@@ -157,15 +210,31 @@ async def _start(
     conversation_id: UUID | None,
     question: str,
     senders: dict[Scope, str],
+    client_id: UUID | None,
 ) -> Reply:
-    bot = await get_bot(session, bot_id)
-    if "suspended" in (bot.status, await session.scalar(select(Tenant.status))):
-        raise Suspended if channel == "test" else BotNotLive
     # Owners test their draft. Visitors always get the published version.
-    version = None if channel == "test" else await get_live_version(session, bot)
-    if channel != "test" and version is None:
-        raise BotNotLive
+    version = None
+    if channel == "test":
+        bot = await get_bot(session, bot_id)
+        if await _is_suspended(session, bot):
+            raise Suspended
+    else:
+        bot, version = await check_live(session, bot_id)
     settings = BotSettings.model_validate(version.config if version else bot.draft_config)
+
+    # A visitor's conversation gets its id from their signed session, before it exists here.
+    if conversation_id is None or channel in ("link", "widget"):
+        conversation_id = conversation_id or uuid4()
+        await session.execute(
+            insert(Conversation)
+            .values(id=conversation_id, tenant_id=tenant_id, bot_id=bot_id, channel=channel)
+            .on_conflict_do_nothing()
+        )
+    run_id = uuid4()
+    await _claim(session, bot_id, channel, conversation_id, run_id)
+    if client_id and await _was_sent(session, conversation_id, client_id):
+        raise AlreadySent
+
     await count_message(session, tenant_id, bot_id, senders)
     own_key = await _choose_model(session, settings)
     choice = own_key or await use_trial_reply(session, tenant_id)
@@ -173,31 +242,15 @@ async def _start(
         raise KeyNeeded
     model, key = choice
 
-    run_id = uuid4()
-    if conversation_id is None:
-        conversation_id = uuid4()
-        session.add(
-            Conversation(
-                id=conversation_id,
-                tenant_id=tenant_id,
-                bot_id=bot_id,
-                channel=channel,
-                active_run_id=run_id,
-                lease_until=func.now() + LEASE,
-            )
-        )
-        await session.flush()
-    else:
-        await _claim(session, bot_id, channel, conversation_id, run_id)
-
     history = await _load_history(session, conversation_id)
     owner = {"tenant_id": tenant_id, "conversation_id": conversation_id}
-    session.add(Message(**owner, role="user", content=question))
+    session.add(Message(**owner, role="user", content=question, client_id=client_id))
     session.add(Run(**owner, id=run_id, bot_version_id=version.id if version else None))
     return Reply(
         run_id,
         tenant_id,
         bot_id,
+        channel,
         conversation_id,
         settings,
         model,
@@ -250,6 +303,13 @@ async def _claim(
         .where(Run.conversation_id == conversation_id, Run.status == "running")
         .values(status="failed", error="interrupted", finished_at=func.now())
     )
+
+
+async def _was_sent(session: TenantSession, conversation_id: UUID, client_id: UUID) -> bool:
+    query = select(Message.id).where(
+        Message.conversation_id == conversation_id, Message.client_id == client_id
+    )
+    return await session.scalar(query) is not None
 
 
 async def _load_history(session: TenantSession, conversation_id: UUID) -> list[dict[str, str]]:
