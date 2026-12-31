@@ -13,7 +13,7 @@ from arkheaven.models.client import Finished, ModelError, TextDelta, ToolCall
 from arkheaven.runtime import agent
 from arkheaven.runtime.agent import MAX_MODEL_CALLS, CitationFilter, run_agent
 from arkheaven.runtime.events import ContactForm, Done, Event, Sources, Token
-from arkheaven.runtime.prompt import build_prompt
+from arkheaven.runtime.prompt import build_prompt, describe_chunks
 
 pytestmark = pytest.mark.anyio
 
@@ -60,7 +60,7 @@ async def run(
 
     async def search(query: str) -> list[Chunk]:
         searches.append(query)
-        return [CHAI] if "chai" in query else [CHAI, PARKING]
+        return [CHAI] if query == "chai price?" else [CHAI, PARKING]
 
     settings = options.get("settings", BotSettings())
     history = options.get("history", [])
@@ -96,6 +96,32 @@ async def test_model_can_search_again(monkeypatch: pytest.MonkeyPatch) -> None:
     # The chunk found by both searches keeps its number.
     assert "[1] Menu > Chai" in result["content"]
     assert "[2] Parking" in result["content"]
+
+
+async def test_follow_up_is_also_searched_with_the_question_before_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    history = [
+        {"role": "user", "content": "are you open?"},
+        {"role": "assistant", "content": "Yes"},
+        {"role": "user", "content": "is there parking?"},
+        {"role": "assistant", "content": "Yes, it is free"},
+    ]
+    model = FakeModel(["Free [2]"])
+    _, rest, searches = await run(monkeypatch, model, history=history)
+
+    assert searches == ["chai price?", "is there parking?\nchai price?"]
+    assert rest == [Sources([PARKING]), Done(100, 10)]
+    # Found by both searches, but shown once.
+    assert model.messages[0][0]["content"].count("Menu > Chai") == 1
+
+
+async def test_model_is_shown_the_address_of_a_page() -> None:
+    page = Chunk(id=uuid4(), heading="Careers", text="Join us", url="https://cafe.test/careers")
+    assert describe_chunks({1: page, 2: CHAI}) == (
+        "[1] Careers\nPage: https://cafe.test/careers\nJoin us\n\n"
+        "[2] Menu > Chai\nMasala chai Rs 35"
+    )
 
 
 async def test_unsupported_question_leads_to_the_contact_form(

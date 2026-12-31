@@ -1,7 +1,7 @@
 """Check a real model's answers, using a key that is not saved anywhere.
 
-It asks every question the bot cannot answer and a sample of those it can, and saves the
-output in evals/.cache/answers.txt.
+It asks every question the bot cannot answer, and a sample of those it can and of follow-up
+questions. It saves the output in evals/.cache/answers.txt.
 
 Usage, from services/api: uv run python ../../evals/answers.py gemini
 To test a model we do not offer yet: ... answers.py openrouter MODEL_ID
@@ -25,7 +25,7 @@ from arkheaven.models.client import BASE_URLS
 from arkheaven.runtime.agent import run_agent
 from arkheaven.runtime.events import ContactForm, Done, Sources, Token
 
-from run import temporary_bot
+from run import PAGE, load_questions, temporary_bot
 
 HERE = Path(__file__).parent
 OUTPUT = HERE / ".cache" / "answers.txt"
@@ -47,9 +47,13 @@ async def main(model: Model, key: str) -> None:
     questions = [json.loads(line) for line in lines]
     chosen = [q for q in questions if not q["expected"]]
     chosen += [q for q in questions if q["expected"]][::5]
+    follow_ups = [
+        q for q in load_questions("follow_up_questions.jsonl") if q["kind"] == "follow-up"
+    ]
+    chosen += follow_ups[::2]
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text("", encoding="utf-8")
-    declined = answered = cited = failed = tokens = right_script = 0
+    declined = answered = cited = failed = tokens = right_script = bad_links = 0
 
     for path in sorted((HERE / "corpus").glob("*.md")):
         title, content = path.read_text(encoding="utf-8").split("\n", 1)
@@ -60,9 +64,15 @@ async def main(model: Model, key: str) -> None:
 
             for q in (q for q in chosen if q["business"] == path.stem):
                 reply, headings, form = "", [], False
+                history = []
+                if "previous" in q:
+                    history = [
+                        {"role": "user", "content": q["previous"]},
+                        {"role": "assistant", "content": "Yes."},
+                    ]
                 try:
                     async for event in run_agent(
-                        BotSettings(), model, key, [], q["question"], search
+                        BotSettings(), model, key, history, q["question"], search
                     ):
                         match event:
                             case Token(text):
@@ -79,12 +89,15 @@ async def main(model: Model, key: str) -> None:
                     await asyncio.sleep(PAUSE)
                     continue
                 right_script += is_hindi(reply) == is_hindi(q["question"])
+                links = re.findall(r"(?:https?://|www\.)[^\s)\]>]+", reply)
+                bad_links += any(link.rstrip(".,") != PAGE for link in links)
                 if q["expected"]:
                     answered += not form
                     cited += q["expected"] in headings
                 else:
                     declined += form
-                show(f"\nQ: {q['question']}\nA: {reply}")
+                before = f"{q['previous']} -> " if "previous" in q else ""
+                show(f"\nQ: {before}{q['question']}\nA: {reply}")
                 show(f"   sources: {headings}  form: {form}  expected: {q['expected']}")
                 await asyncio.sleep(PAUSE)
     await engine.dispose()
@@ -96,6 +109,7 @@ async def main(model: Model, key: str) -> None:
     show(f"  can answer: replied without the form {answered}/{answerable}")
     show(f"  can answer: cited the right source {cited}/{answerable}")
     show(f"  replied in the script of the question {right_script}/{len(chosen)}")
+    show(f"  made up a link {bad_links}/{len(chosen)} (target 0)")
     show(f"  failed: {failed}, tokens used: {tokens}")
 
 

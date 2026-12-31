@@ -3,9 +3,9 @@ from typing import Any
 from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import DateTime, FetchedValue
+from sqlalchemy import DateTime, FetchedValue, select
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, column_property, mapped_column
 
 from arkheaven.core.db import Base
 from arkheaven.knowledge.embeddings import DIMENSIONS
@@ -74,9 +74,13 @@ class Chunk(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, server_default=FetchedValue())
     tenant_id: Mapped[UUID]
     bot_id: Mapped[UUID]
-    document_id: Mapped[UUID]
+    document_id: Mapped[UUID] = mapped_column()
     heading: Mapped[str]
     text: Mapped[str]
     # Deferred columns are used inside queries, and not loaded with the chunk.
     embedding: Mapped[list[float]] = mapped_column(Vector(DIMENSIONS), deferred=True)
     search: Mapped[str] = mapped_column(TSVECTOR, server_default=FetchedValue(), deferred=True)
+    # The address of the website page it came from, if any.
+    url: Mapped[str | None] = column_property(
+        select(Document.url).where(Document.id == document_id).scalar_subquery()
+    )
