@@ -221,7 +221,7 @@ Application tables live in an `app` schema that the Supabase Data API does not e
 | Testing | `POST /v1/bots/{id}/test-messages` (uses the draft) |
 | Records | `GET /v1/bots/{id}/conversations`; `DELETE /v1/conversations/{id}`; `GET /v1/bots/{id}/leads`; `DELETE /v1/leads/{id}` |
 | Customer REST API | `POST /api/v1/chat`; `POST /api/v1/leads` (bot API key) |
-| Public chat | `POST /public/v1/bots/{public_id}/sessions`; `GET, POST /public/v1/messages`; `POST /public/v1/leads` |
+| Public chat | `GET /public/v1/bots/{public_id}`; `POST /public/v1/bots/{public_id}/sessions`; `GET, POST /public/v1/messages`; `POST /public/v1/leads` |
 
 - Chat stream events: `token`, `sources`, `contact_form`, `done`, `error`.
 - Errors use one shape: `{"error": {"code": "...", "message": "...", "request_id": "..."}}`.

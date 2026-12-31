@@ -10,12 +10,19 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, ConfigDict, Field
 
 from arkheaven.bots.service import find_public_bot
+from arkheaven.bots.settings import BotSettings
 from arkheaven.channels.sessions import CurrentSession, create_token
 from arkheaven.core.db import tenant_session
 from arkheaven.runtime.service import Reply, check_live, list_messages, open_reply
 from arkheaven.runtime.sse import stream
 
 router = APIRouter(prefix="/public/v1")
+
+
+class PublicBot(BaseModel):
+    name: str
+    welcome_message: str
+    colour: str
 
 
 class NewSession(BaseModel):
@@ -40,6 +47,15 @@ class MessageOut(BaseModel):
     role: str
     content: str
     sources: list[dict[str, Any]]
+
+
+@router.get("/bots/{public_id}")
+async def get_bot(public_id: str) -> PublicBot:
+    tenant_id, bot_id = await find_public_bot(public_id)
+    async with tenant_session(tenant_id) as session:
+        _, version = await check_live(session, bot_id)
+    settings = BotSettings.model_validate(version.config)
+    return PublicBot.model_validate(settings, from_attributes=True)
 
 
 @router.post("/bots/{public_id}/sessions", status_code=201)

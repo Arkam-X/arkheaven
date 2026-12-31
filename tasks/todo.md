@@ -117,7 +117,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: signed tokens expire and work for one bot; visitors read only their own conversation; retried messages are not processed twice.
   - Verify: tests with expired, altered and wrong-bot tokens.
   - Files: `api/channels/sessions.py`, `public_routes.py`, `api/runtime/service.py`
-- [ ] **22. Hosted chat page** (M, depends on: 21)
+- [x] **22. Hosted chat page** (M, depends on: 21)
   - Acceptance: `/c/{public_id}` streams replies with the bot's branding and AI notice; Markdown is safe; it is usable by keyboard and on a phone.
   - Verify: Playwright, including an attempted script injection.
   - Files: chat page, message list, safe Markdown component, theme helper

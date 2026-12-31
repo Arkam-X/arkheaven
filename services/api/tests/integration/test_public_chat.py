@@ -82,6 +82,20 @@ def test_visitor_chats_with_the_published_bot(client: TestClient, bot: dict[str,
     assert read(client, visitor) == ["Open?", "We open at 9.", "And Sunday?", "We open at 9."]
 
 
+def test_page_shows_only_the_published_look(
+    client: TestClient, owner: dict[str, str], bot: dict[str, Any]
+) -> None:
+    changes = {"name": "Draft name", "colour": "#ff0000"}
+    client.patch(f"/v1/bots/{bot['id']}", headers=owner, json=changes)
+    settings = bot["settings"]
+    look = {name: settings[name] for name in ("name", "welcome_message", "colour")}
+    url = f"/public/v1/bots/{bot['public_id']}"
+    assert client.get(url).json() == look
+
+    client.post(f"/v1/bots/{bot['id']}/unpublish", headers=owner)
+    assert refusal(client.get(url)) == (403, "bot_not_live")
+
+
 def test_visitors_read_only_their_own_conversation(client: TestClient, bot: dict[str, Any]) -> None:
     first, second = visit(client, bot), visit(client, bot)
     send(client, first, URL, "My secret", id=str(uuid4()))

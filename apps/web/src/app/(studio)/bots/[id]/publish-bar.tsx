@@ -20,6 +20,15 @@ export function PublishBar({ bot }: { bot: Bot }) {
         )}
       </p>
       <div className="flex items-center gap-2">
+        {live && (
+          <a
+            href={`/c/${bot.public_id}`}
+            target="_blank"
+            className="flex min-h-11 items-center px-2 text-neutral-700 underline"
+          >
+            Open chat page
+          </a>
+        )}
         <Link
           href={`/bots/${bot.id}/versions`}
           className="flex min-h-11 items-center px-2 text-neutral-700 underline"
