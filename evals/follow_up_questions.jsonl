@@ -1,0 +1,28 @@
+{"business": "cafe", "kind": "follow-up", "previous": "Do you deliver to my home?", "question": "how long does it take", "expected": "Home delivery"}
+{"business": "cafe", "kind": "follow-up", "previous": "are you hiring?", "question": "can i apply for one?", "expected": "Jobs"}
+{"business": "cafe", "kind": "follow-up", "previous": "birthday party kar sakte hai kya", "question": "kitna lagega?", "expected": "Birthday parties and events"}
+{"business": "cafe", "kind": "follow-up", "previous": "are dogs allowed", "question": "even inside?", "expected": "Children and pets"}
+{"business": "cafe", "kind": "follow-up", "previous": "क्या आप वाई-फाई देते हैं?", "question": "कितनी देर के लिए?", "expected": "Wi-Fi and working from the cafe"}
+{"business": "cafe", "kind": "follow-up", "previous": "I need food for 40 people in my office", "question": "how early should I tell you?", "expected": "Bulk and office orders"}
+{"business": "clinic", "kind": "follow-up", "previous": "do you do root canal", "question": "how much?", "expected": "Root canal treatment"}
+{"business": "clinic", "kind": "follow-up", "previous": "braces lagwane hai", "question": "kitna time lagta hai", "expected": "Braces and aligners"}
+{"business": "clinic", "kind": "follow-up", "previous": "can I pay in instalments", "question": "for how many months?", "expected": "Paying in instalments"}
+{"business": "clinic", "kind": "follow-up", "previous": "क्या आप दांत सफेद करते हैं?", "question": "कितने पैसे लगेंगे?", "expected": "Teeth whitening"}
+{"business": "clinic", "kind": "follow-up", "previous": "Can I get a copy of my X-ray", "question": "is it free?", "expected": "Medical records"}
+{"business": "shop", "kind": "follow-up", "previous": "do you ship to London", "question": "and how much is it?", "expected": "International shipping"}
+{"business": "shop", "kind": "follow-up", "previous": "saree return ho sakti hai?", "question": "kitne din me?", "expected": "Returns"}
+{"business": "shop", "kind": "follow-up", "previous": "Can you stitch a blouse", "question": "when will it be ready?", "expected": "Stitching and alterations"}
+{"business": "shop", "kind": "follow-up", "previous": "क्या कैश ऑन डिलीवरी है?", "question": "कोई चार्ज है?", "expected": "Cash on delivery"}
+{"business": "shop", "kind": "follow-up", "previous": "can you print my own design", "question": "what is the minimum?", "expected": "Custom designs"}
+{"business": "cafe", "kind": "new subject", "previous": "are you hiring?", "question": "where can I leave my car", "expected": "Parking"}
+{"business": "cafe", "kind": "new subject", "previous": "Do you deliver to my home?", "question": "is there wifi", "expected": "Wi-Fi and working from the cafe"}
+{"business": "cafe", "kind": "new subject", "previous": "birthday party kar sakte hai kya", "question": "kya sab veg hai?", "expected": "Is the food vegetarian"}
+{"business": "cafe", "kind": "new subject", "previous": "Do you have parking?", "question": "नाश्ते में क्या मिलता है?", "expected": "Breakfast menu"}
+{"business": "clinic", "kind": "new subject", "previous": "do you do root canal", "question": "are you open on Sunday?", "expected": "Clinic timings"}
+{"business": "clinic", "kind": "new subject", "previous": "braces lagwane hai", "question": "insurance chalega kya", "expected": "Health insurance"}
+{"business": "clinic", "kind": "new subject", "previous": "क्या आप दांत सफेद करते हैं?", "question": "क्लिनिक कहाँ है?", "expected": "Address"}
+{"business": "clinic", "kind": "new subject", "previous": "how much is a filling", "question": "is it safe while pregnant to get treatment", "expected": "Treatment during pregnancy"}
+{"business": "shop", "kind": "new subject", "previous": "do you ship to London", "question": "how do I wash cotton", "expected": "Washing and care"}
+{"business": "shop", "kind": "new subject", "previous": "saree return ho sakti hai?", "question": "discount code hai kya", "expected": "Discount codes"}
+{"business": "shop", "kind": "new subject", "previous": "Can you stitch a blouse", "question": "do you do gift wrapping", "expected": "Gift wrapping"}
+{"business": "shop", "kind": "new subject", "previous": "क्या कैश ऑन डिलीवरी है?", "question": "दुकान कितने बजे खुलती है?", "expected": "Store address and hours"}

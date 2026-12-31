@@ -2,6 +2,7 @@
 
 import re
 from collections import defaultdict
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -38,9 +39,15 @@ async def find_chunks(
         )
         rankings.append(by_code.all())
 
-    # Reciprocal rank fusion: a chunk scores more the higher it is in each list.
-    scores: dict[Chunk, float] = defaultdict(float)
+    return combine(rankings)
+
+
+def combine(rankings: Sequence[Sequence[Chunk]]) -> list[Chunk]:
+    """Reciprocal rank fusion: a chunk scores more the higher it is in each list."""
+    chunks = {chunk.id: chunk for ranking in rankings for chunk in ranking}
+    scores: dict[UUID, float] = defaultdict(float)
     for ranking in rankings:
         for position, chunk in enumerate(ranking, start=1):
-            scores[chunk] += 1 / (60 + position)
-    return sorted(scores, key=lambda chunk: scores[chunk], reverse=True)[:RESULTS]
+            scores[chunk.id] += 1 / (60 + position)
+    best = sorted(scores, key=lambda chunk_id: scores[chunk_id], reverse=True)
+    return [chunks[chunk_id] for chunk_id in best[:RESULTS]]

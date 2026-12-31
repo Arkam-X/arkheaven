@@ -88,3 +88,20 @@ async def test_only_this_bots_knowledge_is_searched() -> None:
     assert await find(cafe, cafe_bot, "code 77") == ["Cafe code 77"]
     assert await find(cafe, second_cafe_bot, "code 77") == ["Second code 77"]
     assert await find(salon, cafe_bot, "code 77") == []
+
+
+async def test_chunks_know_the_address_of_their_page() -> None:
+    tenant_id = await get_or_create_workspace(uuid4())
+    bot_id = await add_bot(tenant_id, {"typed": 0.5})
+    async with tenant_session(tenant_id) as session:
+        owner = {"tenant_id": tenant_id, "bot_id": bot_id}
+        url = "https://shop.test/jobs"
+        page = Document(**owner, source_type="page", url=url, title="Jobs", content="x")
+        session.add(page)
+        await session.flush()
+        session.add(
+            Chunk(**owner, document_id=page.id, heading="Jobs", text="page", embedding=vector(1))
+        )
+    chunks = await search(tenant_id, bot_id, "jobs")
+    await engine.dispose()
+    assert [(chunk.text, chunk.url) for chunk in chunks] == [("page", url), ("typed", None)]

@@ -9,6 +9,7 @@ from typing import Any
 
 from arkheaven.bots.settings import BotSettings
 from arkheaven.knowledge.models import Chunk
+from arkheaven.knowledge.search import combine
 from arkheaven.models.catalogue import Model
 from arkheaven.models.client import Finished, ModelError, ToolCall, generate
 from arkheaven.runtime.events import ContactForm, Done, Event, Sources, Token
@@ -60,7 +61,7 @@ async def _run(
 ) -> AsyncGenerator[Event]:
     sources = SourceList()
     # Searching first saves a model call for most questions.
-    information = sources.add(await search(question))
+    information = sources.add(await search_in_context(search, history, question))
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": build_prompt(settings, information, question)},
         *history[-HISTORY_LENGTH:],
@@ -113,6 +114,21 @@ async def _run(
     if CONTACT in citations.numbers:
         yield ContactForm()
     yield done
+
+
+async def search_in_context(
+    search: Search, history: list[dict[str, str]], question: str
+) -> list[Chunk]:
+    """Search for the question, and also together with the one before it.
+
+    A follow-up such as "how much?" finds nothing useful alone. Searching only for the two
+    together would miss when the visitor changes the subject. See docs/adr/0002-search.md.
+    """
+    found = await search(question)
+    previous = [message["content"] for message in history if message["role"] == "user"]
+    if not previous:
+        return found
+    return combine([found, await search(f"{previous[-1]}\n{question}")])
 
 
 async def _run_tool(call: ToolCall, search: Search, sources: "SourceList") -> str:

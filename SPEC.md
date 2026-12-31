@@ -118,7 +118,7 @@ The embedding model is chosen in settings and is the same for all customers. See
 - Steps: fetch -> parse -> clean -> split by headings -> embed -> index -> ready.
 - Unchanged content is skipped. New chunks replace old ones in a single transaction.
 - Every source shows its status and a readable error, and can be retried or deleted.
-- Search ranks by meaning, plus exact matches for words containing a digit, such as product codes. The two are combined with reciprocal rank fusion, always within one bot's knowledge. See `docs/adr/0002-search.md`.
+- Search ranks by meaning, plus exact matches for words containing a digit, such as product codes. The two are combined with reciprocal rank fusion, always within one bot's knowledge. A follow-up is also searched together with the question before it. See `docs/adr/0002-search.md`.
 - Use exact vector search in V1. Knowledge bases are small, so an approximate index is unnecessary.
 
 ### 4.6 `runtime`
@@ -136,6 +136,7 @@ For each message:
 - Prompt history: the latest 10 messages.
 - If the knowledge does not support an answer, the bot says so and offers the contact form.
 - The bot replies in the visitor's language and script.
+- The bot can link to pages the owner imported, and to no others.
 - No database connection is held open while waiting for the model.
 
 ### 4.7 `leads`
