@@ -8,3 +8,4 @@ Hosted AI bots for small businesses. Read `SPEC.md` for scope and `tasks/todo.md
 - Never log or commit secrets or visitor messages.
 - Run lint, types and tests before calling a task done, and report failures honestly.
 - Bots are always hosted by us. No code download or export.
+- When you fix an important bug, add it to `INCIDENT.md` in the same commit.

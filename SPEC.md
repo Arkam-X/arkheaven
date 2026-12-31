@@ -99,7 +99,7 @@ The embedding model is chosen in settings and is the same for all customers. See
 - The runtime calls one internal `generate()` interface. One client serves all providers, because they share the same API; it handles their differences.
 - The catalogue is a reviewed file listing provider, model ID, context size, price, and streaming and tool support.
 - Owners see only models that match a saved key and support tools and streaming.
-- An invalid key or exhausted credit shows visitors a polite unavailable message and emails the owner at most once a day.
+- An invalid key or exhausted credit shows visitors a polite unavailable message and emails the owner at most once a day. So does a live bot with no key left to use.
 - **Free trial:** each workspace gets 10 bot replies in total on our key, using one low-cost model. The count never resets.
 - Owners can add their own key at any time. After the trial the bot pauses until they do. Once a key is added, we never switch back to ours.
 - A daily cap across all trials protects our bill. If it is reached, trials pause until the next day.
@@ -131,7 +131,7 @@ For each message:
 5. Call the model and stream the reply. Run permitted tools and repeat if needed.
 6. Save the reply, sources, version and usage, then release the lease.
 
-- V1 has one tool, `search_knowledge`. It cannot change an outside system. The model marks replies it cannot answer, and our code then shows the contact form.
+- V1 has one tool, `search_knowledge`. It cannot change an outside system. The model marks replies that need the contact form, and our code then shows it.
 - Limits per run: 4 model calls, 60 seconds, 1,000 output tokens per call.
 - Prompt history: the latest 10 messages.
 - If the knowledge does not support an answer, the bot says so and offers the contact form.
@@ -141,7 +141,7 @@ For each message:
 
 ### 4.7 `leads`
 - The contact form is a real form in the chat, not details gathered by the model.
-- It appears when the bot cannot answer from its knowledge, when a reply fails, and when a limit or a missing AI key stops a live bot from replying.
+- It appears when the bot cannot answer from its knowledge, when the visitor wants to do something such as apply, book or buy, when they ask for a form, a person or a call, when a reply fails, and when a limit or a missing AI key stops a live bot from replying.
 - Fields: name, phone or email, message, and an unticked consent box with a plain notice of purpose.
 - Submitting saves the lead with its consent text and time, then emails the owner. A failed email is retried and never loses the lead.
 - Owners can view, export as CSV and delete leads.

@@ -21,7 +21,7 @@ MAX_SECONDS = 60
 MAX_OUTPUT_TOKENS = 1000
 HISTORY_LENGTH = 10
 
-# The model cites this number when it cannot answer. Asking it to call a tool instead was
+# The model cites this number to show the contact form. Asking it to call a tool instead was
 # unreliable: Gemini did so for only 2 of 12 such questions.
 CONTACT = 0
 

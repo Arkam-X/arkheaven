@@ -129,10 +129,10 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: the form appears when the bot cannot help; consent is required and its text and time are saved; double submits create one lead.
   - Verify: `pytest -k leads`; Playwright.
   - Files: `api/leads/models.py`, `service.py`, `routes.py`, form component, migration
-- [ ] **25. Email alerts** (S, depends on: 24)
+- [x] **25. Email alerts** (S, depends on: 24)
   - Acceptance: a new lead emails the owner, with retries; key problems email at most once a day; an email failure never loses a lead.
   - Verify: integration tests with the local mail catcher.
-  - Files: `api/core/email.py`, `api/jobs/alerts.py`
+  - Files: `api/core/email.py`, `api/alerts.py`, migration
 - [ ] **26. REST API** (M, depends on: 20, 24)
   - Acceptance: a key works for its own bot only, is shown once and can be revoked; `/api/v1/chat` works with and without streaming; `/api/v1/leads` rejects requests without consent.
   - Verify: tests with revoked, wrong-bot and rate-limited keys; call it with `curl`.

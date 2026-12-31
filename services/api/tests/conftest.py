@@ -29,6 +29,10 @@ os.environ["CREDENTIALS_MASTER_KEY"] = "dGVzdC1vbmx5LW1hc3Rlci1rZXktMzItYnl0ZXMh
 os.environ["EMBEDDINGS_URL"] = "http://embeddings.test/v1"
 os.environ["EMBEDDINGS_MODEL"] = "embeddinggemma"
 os.environ["EMBEDDINGS_API_KEY"] = "test-key"
+os.environ["SMTP_HOST"] = "127.0.0.1"
+os.environ["SMTP_PORT"] = "54325"
+os.environ["SMTP_USERNAME"] = ""
+os.environ["EMAIL_FROM"] = "Arkheaven <alerts@arkheaven.test>"
 os.environ["TRIAL_API_KEY"] = ""  # only the trial tests turn it on
 
 from arkheaven.identity import auth  # noqa: E402
