@@ -50,6 +50,12 @@ export async function saveBehaviour(botId: string, form: FormData): Promise<Resu
   });
 }
 
+export async function saveWebsites(botId: string, form: FormData): Promise<Result> {
+  const allowed_domains = String(form.get("websites")).split(/[\s,]+/).filter(Boolean);
+  const result = await save("PATCH", `/v1/bots/${botId}`, { allowed_domains });
+  return result.error ? { error: "Write each website like www.example.com, up to 20." } : result;
+}
+
 export async function publishBot(id: string): Promise<Result> {
   return save("POST", `/v1/bots/${id}/publish`);
 }

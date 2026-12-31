@@ -9,7 +9,7 @@ Language = Literal["english", "hindi", "hinglish"]
 def clean_domain(value: str) -> str:
     """Turn what owners paste, such as https://www.cafe.in/menu, into www.cafe.in."""
     domain = value.strip().lower()
-    domain = re.sub(r"^https?://", "", domain).split("/")[0]
+    domain = re.sub(r"^https?://", "", domain).split("/")[0].split(":")[0]
     # This ends up in a security header, so allow nothing but a plain domain name.
     if len(domain) > 253 or not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", domain):
         raise ValueError("Enter a domain such as www.example.com")

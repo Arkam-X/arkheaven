@@ -7,5 +7,6 @@ __pycache__/
 node_modules/
 .next/
 dist/
+apps/web/public/widget.js
 .claude/skills/
 evals/.cache/

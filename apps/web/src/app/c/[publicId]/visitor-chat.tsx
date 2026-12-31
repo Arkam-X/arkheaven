@@ -6,7 +6,11 @@ import { headings, useChat, type Message } from "@/lib/use-chat";
 
 type SavedMessage = { role: string; content: string; sources: { heading: string }[] };
 
-export function VisitorChat(props: { publicId: string; welcomeMessage: string }) {
+export function VisitorChat(props: {
+  publicId: string;
+  channel: "link" | "widget";
+  welcomeMessage: string;
+}) {
   const address = `/c/${encodeURIComponent(props.publicId)}`;
   const storageKey = `chat:${props.publicId}`;
   const token = useRef<string | null>(null);
@@ -41,7 +45,10 @@ export function VisitorChat(props: { publicId: string; welcomeMessage: string })
   async function ask(question: string, id: string): Promise<Response> {
     const isNew = !token.current;
     if (isNew) {
-      const started = await fetch(`${address}/sessions`, { method: "POST" });
+      const started = await fetch(`${address}/sessions`, {
+        method: "POST",
+        body: JSON.stringify({ channel: props.channel }),
+      });
       if (!started.ok) return started;
       setToken((await started.json()).token);
     }

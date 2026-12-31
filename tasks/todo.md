@@ -121,7 +121,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: `/c/{public_id}` streams replies with the bot's branding and AI notice; Markdown is safe; it is usable by keyboard and on a phone.
   - Verify: Playwright, including an attempted script injection.
   - Files: chat page, message list, safe Markdown component, theme helper
-- [ ] **23. Website widget** (M, depends on: 22)
+- [x] **23. Website widget** (M, depends on: 22)
   - Acceptance: one script tag gives a pop-up or inline chat; under 15 KB gzipped and non-blocking; sites not on the allowed list cannot embed it.
   - Verify: Playwright on allowed and blocked test sites; try WordPress and Shopify.
   - Files: `apps/widget/src/index.ts`, build config, `frame-ancestors` middleware, sample page

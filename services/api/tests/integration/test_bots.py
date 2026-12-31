@@ -56,7 +56,7 @@ def test_edit_changes_only_what_was_sent(client: TestClient) -> None:
     changes = {
         "tone": "short",
         "model": {"provider": "gemini", "id": "gemini-3.5-flash-lite"},
-        "allowed_domains": ["https://www.ChaiJunction.in/menu"],
+        "allowed_domains": ["https://www.ChaiJunction.in:8080/menu"],
     }
     edited = client.patch(url, headers=owner, json=changes).json()
 

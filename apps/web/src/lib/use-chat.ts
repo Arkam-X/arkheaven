@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { newId } from "./new-id";
 import { readEvents } from "./sse";
 
 export type Message = {
@@ -33,7 +34,7 @@ export function useChat({ ask, onEnd, load }: Options) {
     setMessages((all) => [...all.slice(0, -1), { ...all.at(-1)!, ...change(all.at(-1)!) }]);
   }
 
-  async function send(question: string, id: string = crypto.randomUUID()) {
+  async function send(question: string, id = newId()) {
     setReplying(true);
     setMessages((all) => [
       ...all,

@@ -10,8 +10,9 @@ export type BotSettings = {
   languages: string[];
   model: { provider: string; id: string } | null;
   colour: string;
+  allowed_domains: string[];
 };
-export type PublicBot = Pick<BotSettings, "name" | "welcome_message" | "colour">;
+export type PublicBot = Pick<BotSettings, "name" | "welcome_message" | "colour" | "allowed_domains">;
 export type Bot = {
   id: string;
   public_id: string;

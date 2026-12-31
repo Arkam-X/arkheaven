@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, type FormEvent, type KeyboardEvent } from "react";
 import type { Message } from "@/lib/use-chat";
 import { Markdown } from "./markdown";
 
@@ -15,16 +15,16 @@ export function ChatWindow(props: {
   className: string;
 }) {
   const { messages, replying } = props;
-  const [text, setText] = useState("");
+  // Not kept in state: React would then erase what a visitor typed before the page had started.
   const input = useRef<HTMLTextAreaElement>(null);
 
   function send(event?: FormEvent) {
     event?.preventDefault();
-    const question = text.trim();
+    const question = input.current!.value.trim();
     if (!question || replying) return;
-    setText("");
+    input.current!.value = "";
     props.onSend(question);
-    input.current?.focus(); // The button is about to be disabled, which would lose the focus.
+    input.current!.focus(); // The button is about to be disabled, which would lose the focus.
   }
 
   function sendOnEnter(event: KeyboardEvent) {
@@ -74,8 +74,6 @@ export function ChatWindow(props: {
           <span className="sr-only">Your message</span>
           <textarea
             ref={input}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
             onKeyDown={sendOnEnter}
             maxLength={2000}
             rows={1}
@@ -83,7 +81,7 @@ export function ChatWindow(props: {
             className="input field-sizing-content max-h-32 resize-none"
           />
         </label>
-        <button disabled={replying || !text.trim()} className="button">
+        <button disabled={replying} className="button">
           Send
         </button>
       </form>

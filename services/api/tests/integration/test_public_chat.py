@@ -19,6 +19,7 @@ from arkheaven.runtime.service import AlreadySent, ConversationBusy, open_reply
 pytestmark = pytest.mark.usefixtures("signing_key", "database")
 
 URL = "/public/v1/messages"
+LOOK = ("name", "welcome_message", "colour", "allowed_domains")
 
 
 @pytest.fixture
@@ -88,7 +89,7 @@ def test_page_shows_only_the_published_look(
     changes = {"name": "Draft name", "colour": "#ff0000"}
     client.patch(f"/v1/bots/{bot['id']}", headers=owner, json=changes)
     settings = bot["settings"]
-    look = {name: settings[name] for name in ("name", "welcome_message", "colour")}
+    look = {name: settings[name] for name in LOOK}
     url = f"/public/v1/bots/{bot['public_id']}"
     assert client.get(url).json() == look
 
