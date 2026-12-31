@@ -1,0 +1,6 @@
+{"business": "cafe", "previous": "are you hiring?", "question": "how can i apply", "expected": "Jobs"}
+{"business": "cafe", "question": "is there any form", "expected": null}
+{"business": "cafe", "question": "mujhe party ke liye room book karna hai", "expected": "Birthday parties and events"}
+{"business": "clinic", "question": "can someone call me?", "expected": null}
+{"business": "clinic", "question": "I want to book an appointment", "expected": "Booking an appointment"}
+{"business": "shop", "question": "मुझे थोक में ऑर्डर देना है", "expected": "Wholesale orders"}

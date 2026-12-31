@@ -1,7 +1,7 @@
 """Check a real model's answers, using a key that is not saved anywhere.
 
-It asks every question the bot cannot answer, and a sample of those it can and of follow-up
-questions. It saves the output in evals/.cache/answers.txt.
+It asks every question the bot cannot answer, a sample of those it can and of follow-up
+questions, and some from visitors who want to do something. It saves the output in evals/.cache/answers.txt.
 
 Usage, from services/api: uv run python ../../evals/answers.py gemini
 To test a model we do not offer yet: ... answers.py openrouter MODEL_ID
@@ -51,9 +51,12 @@ async def main(model: Model, key: str) -> None:
         q for q in load_questions("follow_up_questions.jsonl") if q["kind"] == "follow-up"
     ]
     chosen += follow_ups[::2]
+    lines = (HERE / "contact_questions.jsonl").read_text(encoding="utf-8").splitlines()
+    wants_contact = [json.loads(line) for line in lines]
+    chosen += wants_contact
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text("", encoding="utf-8")
-    declined = answered = cited = failed = tokens = right_script = bad_links = with_link = 0
+    offered = declined = answered = cited = failed = tokens = right_script = bad_links = with_link = 0
 
     for path in sorted((HERE / "corpus").glob("*.md")):
         title, content = path.read_text(encoding="utf-8").split("\n", 1)
@@ -95,7 +98,9 @@ async def main(model: Model, key: str) -> None:
                 links = re.findall(r"(?:https?://|www\.)[^\s)\]>]+", reply)
                 with_link += bool(links)
                 bad_links += any(link.rstrip(".,") != PAGE for link in links)
-                if q["expected"]:
+                if q in wants_contact:
+                    offered += form
+                elif q["expected"]:
                     answered += not form
                     cited += q["expected"] in headings
                 else:
@@ -106,10 +111,12 @@ async def main(model: Model, key: str) -> None:
                 await asyncio.sleep(PAUSE)
     await engine.dispose()
 
-    unanswerable = sum(not q["expected"] for q in chosen)
-    answerable = len(chosen) - unanswerable
+    others = [q for q in chosen if q not in wants_contact]
+    unanswerable = sum(not q["expected"] for q in others)
+    answerable = len(others) - unanswerable
     show(f"\n{model.id}")
     show(f"  cannot answer: offered the form {declined}/{unanswerable} (target 90%)")
+    show(f"  wants to do something: offered the form {offered}/{len(wants_contact)} (target 90%)")
     show(f"  can answer: replied without the form {answered}/{answerable}")
     show(f"  can answer: cited the right source {cited}/{answerable}")
     show(f"  replied in the script of the question {right_script}/{len(chosen)}")
