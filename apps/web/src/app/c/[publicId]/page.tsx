@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache, type CSSProperties } from "react";
-import { ApiError, callApi, type PublicBot } from "@/lib/api";
+import type { PublicBot } from "@/lib/api";
+import { fetchPublicBot, isMissing, isNotLive } from "@/lib/public-bot";
 import { textOn } from "@/lib/theme";
 import { VisitorChat } from "./visitor-chat";
 
-/** What visitors may know about a bot. Null while it is not published. */
+/** Null while the bot is not published. */
 const getPublicBot = cache(async (publicId: string): Promise<PublicBot | null> => {
   try {
-    return await callApi<PublicBot>(null, `/public/v1/bots/${encodeURIComponent(publicId)}`);
+    return await fetchPublicBot(publicId);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
-    if (error instanceof ApiError && error.status === 403) return null;
+    if (isMissing(error)) notFound();
+    if (isNotLive(error)) return null;
     throw error;
   }
 });
@@ -21,8 +22,9 @@ export async function generateMetadata({ params }: PageProps<"/c/[publicId]">): 
   return { title: bot?.name ?? "Chat", description: "Chat with our AI assistant" };
 }
 
-export default async function ChatPage({ params }: PageProps<"/c/[publicId]">) {
+export default async function ChatPage({ params, searchParams }: PageProps<"/c/[publicId]">) {
   const { publicId } = await params;
+  const channel = "widget" in (await searchParams) ? "widget" : "link";
   const bot = await getPublicBot(publicId);
   if (!bot) {
     return (
@@ -40,7 +42,11 @@ export default async function ChatPage({ params }: PageProps<"/c/[publicId]">) {
         <h1 className="mx-auto max-w-2xl truncate px-4 py-3 text-lg font-semibold">{bot.name}</h1>
       </header>
       <main className="mx-auto min-h-0 w-full max-w-2xl grow px-4 py-3">
-        <VisitorChat publicId={publicId} welcomeMessage={bot.welcome_message} />
+        <VisitorChat
+          publicId={publicId}
+          channel={channel}
+          welcomeMessage={bot.welcome_message}
+        />
       </main>
     </div>
   );

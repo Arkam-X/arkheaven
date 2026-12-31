@@ -23,6 +23,7 @@ class PublicBot(BaseModel):
     name: str
     welcome_message: str
     colour: str
+    allowed_domains: list[str]
 
 
 class NewSession(BaseModel):

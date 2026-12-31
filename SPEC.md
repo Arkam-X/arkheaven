@@ -150,7 +150,7 @@ For each message:
 - **REST API:** `POST /api/v1/chat` with a bot API key. It takes a message and an optional conversation ID, and returns the reply, sources, conversation ID and whether contact is suggested. Streaming is optional.
 - **Bot API keys** work for one bot only, are shown once, are stored as hashes and can be revoked. They are for server-to-server calls and must never go in website code; the Studio says so.
 - Apps that collect leads through the API must show their own consent notice and send its text. Requests without consent are rejected.
-- Allowed domains are enforced in browsers with a per-bot `frame-ancestors` policy.
+- Allowed domains are enforced in browsers with a per-bot `frame-ancestors` policy. A domain also covers its `www.` form. With no domains listed, no website can show the chat.
 - The public ID is not a secret. Visitors get a signed session token that lasts 24 hours and works for one bot and one conversation.
 - Every chat states that it is an AI assistant and links to a privacy notice.
 

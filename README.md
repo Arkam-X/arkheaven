@@ -36,6 +36,15 @@ Put the publishable key from `npx supabase status` in `apps/web/.env.local`.
 Open http://localhost:3000 and log in with any email address. Local emails are not really sent:
 they arrive in the test mailbox at http://localhost:54324.
 
+To try the widget, allow `127.0.0.1` on the bot's Install page, publish, and start a sample website:
+
+```powershell
+corepack pnpm --filter widget sample
+```
+
+Then open http://127.0.0.1:5500/?bot=PUBLIC_ID, with the ID from the Install page. Add `&inline` to
+see the chat inside the page.
+
 ## Run the tests
 
 ```powershell

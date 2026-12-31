@@ -9,6 +9,7 @@ export function Tabs({ botId }: { botId: string }) {
     { href: `/bots/${botId}`, label: "Facts" },
     { href: `/bots/${botId}/behaviour`, label: "Behaviour" },
     { href: `/bots/${botId}/test`, label: "Try it" },
+    { href: `/bots/${botId}/install`, label: "Install" },
   ];
 
   return (
