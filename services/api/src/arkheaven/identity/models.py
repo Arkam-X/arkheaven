@@ -17,6 +17,7 @@ class Tenant(Base):
     status: Mapped[str] = mapped_column(default="active")
     entitlements: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     trial_replies_left: Mapped[int] = mapped_column(server_default=FetchedValue())
+    key_alert_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

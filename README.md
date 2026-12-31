@@ -17,7 +17,7 @@ uv run alembic upgrade head
 uv run uvicorn arkheaven.main:app --reload --loop asyncio:SelectorEventLoop
 ```
 
-In a second terminal, start the worker. It prepares owners' text for search:
+In a second terminal, start the worker. It prepares owners' text for search and sends them emails:
 
 ```powershell
 cd services/api

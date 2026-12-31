@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
+from arkheaven.alerts import queue_key_email
 from arkheaven.bots.models import Bot, BotVersion
 from arkheaven.bots.service import get_bot
 from arkheaven.bots.settings import BotSettings
@@ -135,10 +136,13 @@ async def open_reply(
                 senders or {},
                 client_id,
             )
-    except (KeyNeeded, TrialPaused):
+    except (KeyNeeded, TrialPaused) as exc:
         # Only the owner can do something about these, so visitors do not hear the reason.
         if channel == "test":
             raise
+        if isinstance(exc, KeyNeeded):
+            async with tenant_session(tenant_id) as session:
+                await queue_key_email(session, tenant_id, bot_id, "missing")
         raise CannotReply from None
     try:
         yield reply
@@ -174,6 +178,9 @@ async def write_reply(reply: Reply) -> AsyncGenerator[Event]:
         if isinstance(exc, ModelError) and exc.problem != "unavailable":
             if reply.is_trial:
                 log.error("the free trial key failed: %s", exc.code)
+            elif reply.channel != "test":
+                async with tenant_session(reply.tenant_id) as session:
+                    await queue_key_email(session, reply.tenant_id, reply.bot_id, exc.problem)
             # Owners cannot fix our key, and visitors cannot fix the owner's.
             if reply.is_trial or reply.channel != "test":
                 raise ModelError("unavailable") from None

@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, Typ
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
+from arkheaven.alerts import queue_lead_email
 from arkheaven.core.db import TenantSession
 from arkheaven.leads.models import Lead
 from arkheaven.runtime.limits import count
@@ -72,3 +73,4 @@ async def save_lead(
     )
     if saved:
         await count(session, tenant_id, bot_id, "lead", address)
+        await queue_lead_email(session, tenant_id, saved)

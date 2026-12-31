@@ -99,7 +99,7 @@ The embedding model is chosen in settings and is the same for all customers. See
 - The runtime calls one internal `generate()` interface. One client serves all providers, because they share the same API; it handles their differences.
 - The catalogue is a reviewed file listing provider, model ID, context size, price, and streaming and tool support.
 - Owners see only models that match a saved key and support tools and streaming.
-- An invalid key or exhausted credit shows visitors a polite unavailable message and emails the owner at most once a day.
+- An invalid key or exhausted credit shows visitors a polite unavailable message and emails the owner at most once a day. So does a live bot with no key left to use.
 - **Free trial:** each workspace gets 10 bot replies in total on our key, using one low-cost model. The count never resets.
 - Owners can add their own key at any time. After the trial the bot pauses until they do. Once a key is added, we never switch back to ours.
 - A daily cap across all trials protects our bill. If it is reached, trials pause until the next day.

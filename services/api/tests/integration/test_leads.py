@@ -13,7 +13,7 @@ from test_public_chat import bot, claims, owner, post, refusal, visit  # noqa: F
 from arkheaven.core.db import engine, tenant_session
 from arkheaven.leads.service import CONSENT_TEXT, NewLead, save_lead
 
-pytestmark = pytest.mark.usefixtures("signing_key", "database")
+pytestmark = pytest.mark.usefixtures("signing_key", "empty_queue")
 
 URL = "/public/v1/leads"
 Bot = dict[str, Any]

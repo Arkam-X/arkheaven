@@ -17,7 +17,7 @@ from arkheaven.leads.service import CONSENT_TEXT
 from arkheaven.runtime.limits import RateLimited, hash_subject
 from arkheaven.runtime.service import AlreadySent, ConversationBusy, open_reply
 
-pytestmark = pytest.mark.usefixtures("signing_key", "database")
+pytestmark = pytest.mark.usefixtures("signing_key", "empty_queue")
 
 URL = "/public/v1/messages"
 LOOK = ("name", "welcome_message", "colour", "allowed_domains")
