@@ -12,7 +12,7 @@ from arkheaven.identity.service import get_or_create_workspace
 
 pytestmark = pytest.mark.usefixtures("signing_key", "database")
 
-TABLES = ("conversations", "messages", "runs", "usage_events")
+TABLES = ("conversations", "messages", "runs", "usage_events", "leads")
 
 
 def add_conversation(admin: psycopg.Connection, tenant_id: UUID) -> tuple[UUID, UUID]:
@@ -35,6 +35,10 @@ def add_conversation(admin: psycopg.Connection, tenant_id: UUID) -> tuple[UUID, 
         "insert into app.usage_events"
         " (tenant_id, run_id, provider, model, input_tokens, output_tokens, est_cost)"
         " values (%(tenant)s, gen_random_uuid(), 'openai', 'x', 1, 1, 0)",
+        "insert into app.leads (tenant_id, bot_id, conversation_id, client_id, name, contact,"
+        "   message, consent_text)"
+        " select tenant_id, bot_id, id, gen_random_uuid(), 'Asha', '9876543210', '', 'Yes'"
+        " from app.conversations where id = %(conversation)s",
     ):
         admin.execute(query, values)
     return row[0], row[1]
@@ -43,7 +47,7 @@ def add_conversation(admin: psycopg.Connection, tenant_id: UUID) -> tuple[UUID, 
 @pytest.mark.anyio
 async def test_tenants_see_only_their_own_rows(admin: psycopg.Connection) -> None:
     cafe, salon = [await get_or_create_workspace(uuid4()) for _ in range(2)]
-    _, conversation_id = add_conversation(admin, cafe)
+    bot_id, conversation_id = add_conversation(admin, cafe)
 
     for tenant_id, expected in ((cafe, 1), (salon, 0)):
         async with tenant_session(tenant_id) as session:
@@ -51,7 +55,7 @@ async def test_tenants_see_only_their_own_rows(admin: psycopg.Connection) -> Non
                 count = await session.scalar(text(f"select count(*) from app.{table}"))
                 assert count == expected, table
 
-    values = {"cafe": cafe, "salon": salon, "conversation": conversation_id}
+    values = {"cafe": cafe, "salon": salon, "conversation": conversation_id, "bot": bot_id}
     for query in (
         # Pretending to be the other tenant, then linking to its conversation.
         "insert into app.messages (tenant_id, conversation_id, role, content)"
@@ -60,6 +64,8 @@ async def test_tenants_see_only_their_own_rows(admin: psycopg.Connection) -> Non
         " values (:salon, :conversation, 'user', 'x')",
         "insert into app.runs (id, tenant_id, conversation_id)"
         " values (gen_random_uuid(), :salon, :conversation)",
+        "insert into app.leads (tenant_id, bot_id, client_id, name, contact, message, consent_text)"
+        " values (:salon, :bot, gen_random_uuid(), 'x', 'x', 'x', 'x')",
     ):
         with pytest.raises(DBAPIError):
             async with tenant_session(salon) as session:

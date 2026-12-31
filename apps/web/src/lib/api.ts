@@ -12,7 +12,9 @@ export type BotSettings = {
   colour: string;
   allowed_domains: string[];
 };
-export type PublicBot = Pick<BotSettings, "name" | "welcome_message" | "colour" | "allowed_domains">;
+export type PublicBot = Pick<BotSettings, "name" | "welcome_message" | "colour" | "allowed_domains"> & {
+  consent_text: string;
+};
 export type Bot = {
   id: string;
   public_id: string;

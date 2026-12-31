@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChatWindow } from "@/components/chat-window";
+import { ContactForm, type Lead } from "@/components/contact-form";
 import { headings, useChat, type Message } from "@/lib/use-chat";
 
 type SavedMessage = { role: string; content: string; sources: { heading: string }[] };
@@ -10,6 +11,7 @@ export function VisitorChat(props: {
   publicId: string;
   channel: "link" | "widget";
   welcomeMessage: string;
+  consentText: string;
 }) {
   const address = `/c/${encodeURIComponent(props.publicId)}`;
   const storageKey = `chat:${props.publicId}`;
@@ -62,6 +64,13 @@ export function VisitorChat(props: {
     return ask(question, id);
   }
 
+  const leaveDetails = (lead: Lead) =>
+    fetch(`${address}/leads`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...withToken() },
+      body: JSON.stringify(lead),
+    });
+
   const { messages, setMessages, replying, send, retry } = useChat({ ask, load });
 
   useEffect(() => {
@@ -86,6 +95,19 @@ export function VisitorChat(props: {
         setToken(null);
       }}
       placeholder="Type your question"
+      contactForm={(question, index) => (
+        <ContactForm
+          key={index}
+          question={question}
+          consentText={props.consentText}
+          onSubmit={leaveDetails}
+          onSent={() =>
+            setMessages((all) =>
+              all.map((message, i) => (i === index ? { ...message, contactForm: "sent" } : message)),
+            )
+          }
+        />
+      )}
       className="h-full"
     />
   );
