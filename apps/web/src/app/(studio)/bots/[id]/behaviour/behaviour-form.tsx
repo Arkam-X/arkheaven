@@ -42,6 +42,15 @@ export function BehaviourForm({ bot, models }: { bot: Bot; models: Model[] }) {
           className="input"
         />
       </label>
+      <label className="block">
+        <span className="font-medium">Colour of the chat page</span>
+        <input
+          type="color"
+          name="colour"
+          defaultValue={settings.colour}
+          className="mt-1 block h-11 w-20 cursor-pointer rounded-md border border-neutral-400 bg-white p-1"
+        />
+      </label>
       <fieldset>
         <legend className="font-medium">How should it talk?</legend>
         <div className="mt-2 space-y-3">

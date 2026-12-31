@@ -34,6 +34,11 @@ from arkheaven.models import client  # noqa: E402
 PORT = 8910
 BAD_KEY = "bad-key-for-browser-tests"
 
+# What a hostile web page could trick a model into writing.
+ATTACK = """**Bold** <img src=x onerror=window.hacked=1> <script>window.hacked=1</script>
+![photo](https://evil.test/photo.png) [press](javascript:window.hacked=1)
+[menu](https://cafe.test/menu)"""
+
 provider = FastAPI()
 
 
@@ -44,6 +49,8 @@ async def chat(request: Request) -> Response:
     body: dict[str, Any] = await request.json()
     if "parking" in body["messages"][-1]["content"]:
         return StreamingResponse(write("Sorry, I do not know about parking. [0]"))
+    if "attack" in body["messages"][-1]["content"]:
+        return StreamingResponse(write(ATTACK))
     return StreamingResponse(write("Yes, we deliver within 5 km. [1]"))
 
 

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
-/** Keeps the login fresh and sends logged-out visitors to the login page. */
+/** Keeps the login fresh and sends logged-out owners to the login page. Chat pages are public. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -28,5 +28,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!login|auth/callback|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!login|c/|auth/callback|_next/static|_next/image|favicon.ico).*)"],
 };

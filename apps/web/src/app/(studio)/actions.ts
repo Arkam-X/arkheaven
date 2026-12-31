@@ -43,6 +43,7 @@ export async function saveBehaviour(botId: string, form: FormData): Promise<Resu
     name: form.get("name"),
     welcome_message: form.get("welcome_message"),
     tone: form.get("tone"),
+    colour: form.get("colour"),
     instructions: form.get("instructions"),
     languages,
     model: model ? JSON.parse(model) : null,

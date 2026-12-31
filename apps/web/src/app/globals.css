@@ -2,11 +2,12 @@
 
 @theme {
   --color-brand: #0b5d46;
+  --color-on-brand: #ffffff;
 }
 
 @layer components {
   .button {
-    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 py-2 font-medium text-white disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 py-2 font-medium text-on-brand disabled:opacity-60;
   }
   .button-plain {
     @apply inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-400 px-4 py-2 font-medium disabled:opacity-60;
