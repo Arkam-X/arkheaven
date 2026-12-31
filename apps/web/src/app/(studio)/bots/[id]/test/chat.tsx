@@ -51,7 +51,11 @@ export function Chat(props: {
           setConversationId(undefined);
         }}
         placeholder="Ask what a customer would ask"
-        contactNote="A visitor would be asked for their contact details here."
+        contactForm={() => (
+          <p className="mt-2 text-sm text-neutral-600">
+            A visitor would be asked for their contact details here.
+          </p>
+        )}
         className="h-[70dvh]"
       />
     </>

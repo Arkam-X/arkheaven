@@ -12,6 +12,7 @@ DEFAULT_LIMITS = {
     "max_pages": 50,
     "max_visitor_messages": 20,  # per visitor, an hour
     "max_ip_messages": 60,  # per address and bot, an hour
+    "max_leads": 10,  # contact forms per address and bot, an hour
     "max_api_requests": 60,  # per API key, a minute
     "max_bot_messages": 500,  # per bot, a day
 }

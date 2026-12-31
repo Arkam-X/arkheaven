@@ -13,6 +13,7 @@ from test_conversations import KEY, messages, provider, runs, send
 
 from arkheaven.channels.sessions import KEY as SESSION_KEY
 from arkheaven.core.db import engine
+from arkheaven.leads.service import CONSENT_TEXT
 from arkheaven.runtime.limits import RateLimited, hash_subject
 from arkheaven.runtime.service import AlreadySent, ConversationBusy, open_reply
 
@@ -89,7 +90,7 @@ def test_page_shows_only_the_published_look(
     changes = {"name": "Draft name", "colour": "#ff0000"}
     client.patch(f"/v1/bots/{bot['id']}", headers=owner, json=changes)
     settings = bot["settings"]
-    look = {name: settings[name] for name in LOOK}
+    look = {name: settings[name] for name in LOOK} | {"consent_text": CONSENT_TEXT}
     url = f"/public/v1/bots/{bot['public_id']}"
     assert client.get(url).json() == look
 
@@ -239,7 +240,7 @@ def test_visitors_do_not_hear_about_the_owners_key(
 
     for credential in client.get("/v1/credentials", headers=owner).json():
         client.delete(f"/v1/credentials/{credential['id']}", headers=owner)
-    assert refusal(post(client, visitor)) == (403, "bot_not_live")
+    assert refusal(post(client, visitor)) == (503, "cannot_reply")
 
 
 @pytest.mark.parametrize("changes", [{"text": " "}, {"text": "x" * 2001}, {"id": "1"}])

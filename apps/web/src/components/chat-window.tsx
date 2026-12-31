@@ -1,4 +1,4 @@
-import { useRef, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { Message } from "@/lib/use-chat";
 import { Markdown } from "./markdown";
 
@@ -11,10 +11,12 @@ export function ChatWindow(props: {
   onRetry?: () => void;
   onRestart: () => void;
   placeholder: string;
-  contactNote?: string;
+  /** What to show when the assistant could not help. Gets the visitor's question. */
+  contactForm: (question: string, index: number) => ReactNode;
   className: string;
 }) {
   const { messages, replying } = props;
+  const lastForm = messages.findLastIndex((message) => message.contactForm === "open");
   // Not kept in state: React would then erase what a visitor typed before the page had started.
   const input = useRef<HTMLTextAreaElement>(null);
 
@@ -62,9 +64,10 @@ export function ChatWindow(props: {
             <Bubble
               key={index}
               message={message}
-              contactNote={props.contactNote}
               onRetry={index === messages.length - 1 ? props.onRetry : undefined}
-            />
+            >
+              {index === lastForm && props.contactForm(messages[index - 1].text, index)}
+            </Bubble>
           ))}
         </div>
       </div>
@@ -89,7 +92,7 @@ export function ChatWindow(props: {
   );
 }
 
-function Bubble(props: { message: Message; contactNote?: string; onRetry?: () => void }) {
+function Bubble(props: { message: Message; onRetry?: () => void; children?: ReactNode }) {
   const { message } = props;
   if (message.from === "visitor") {
     return (
@@ -106,14 +109,17 @@ function Bubble(props: { message: Message; contactNote?: string; onRetry?: () =>
       {!!message.sources?.length && (
         <p className="mt-2 text-sm text-neutral-600">Source: {message.sources.join(", ")}</p>
       )}
-      {message.contactForm && props.contactNote && (
-        <p className="mt-2 text-sm text-neutral-600">{props.contactNote}</p>
-      )}
       {message.error && <p role="alert" className="text-red-700">{message.error}</p>}
       {message.retry && props.onRetry && (
         <button onClick={props.onRetry} className="min-h-11 underline">
           Try again
         </button>
+      )}
+      {props.children}
+      {message.contactForm === "sent" && (
+        <p role="status" className="mt-3">
+          Thank you. Your details are on their way to the business.
+        </p>
       )}
     </div>
   );

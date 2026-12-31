@@ -6,7 +6,7 @@ export type Message = {
   from: "visitor" | "assistant";
   text: string;
   sources?: string[];
-  contactForm?: boolean;
+  contactForm?: "open" | "sent";
   error?: string;
   retry?: { id: string; question: string }; // Set when we do not know if the question arrived.
 };
@@ -62,15 +62,20 @@ export function useChat({ ask, onEnd, load }: Options) {
     if (!response.ok) {
       const { error } = await response.json();
       if (error.code === "already_sent" && load) return setMessages(await load());
-      return updateReply(() => ({ error: error.message }));
+      // The bot is live but cannot answer: a limit was reached, or it has no AI key to use.
+      const cannotAnswer = response.status === 429 || response.status === 503;
+      return updateReply(() => ({
+        error: error.message,
+        contactForm: cannotAnswer ? "open" : undefined,
+      }));
     }
 
     for await (const { event, data } of readEvents(response.body!)) {
       const value = JSON.parse(data);
       if (event === "token") updateReply((reply) => ({ text: reply.text + value.text }));
-      if (event === "contact_form") updateReply(() => ({ contactForm: true }));
+      if (event === "contact_form") updateReply(() => ({ contactForm: "open" }));
       if (event === "sources") updateReply(() => ({ sources: headings(value) }));
-      if (event === "error") updateReply(() => ({ error: value.message }));
+      if (event === "error") updateReply(() => ({ error: value.message, contactForm: "open" }));
       if (event === "done" || event === "error") return onEnd?.(event, value.conversation_id);
     }
     throw new Error("The connection closed early");

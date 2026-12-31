@@ -125,7 +125,7 @@ Paths under `api/` mean `services/api/src/arkheaven/`. Tests and generated files
   - Acceptance: one script tag gives a pop-up or inline chat; under 15 KB gzipped and non-blocking; sites not on the allowed list cannot embed it.
   - Verify: Playwright on allowed and blocked test sites; try WordPress and Shopify.
   - Files: `apps/widget/src/index.ts`, build config, `frame-ancestors` middleware, sample page
-- [ ] **24. Contact form and leads** (M, depends on: 22)
+- [x] **24. Contact form and leads** (M, depends on: 22)
   - Acceptance: the form appears when the bot cannot help; consent is required and its text and time are saved; double submits create one lead.
   - Verify: `pytest -k leads`; Playwright.
   - Files: `api/leads/models.py`, `service.py`, `routes.py`, form component, migration

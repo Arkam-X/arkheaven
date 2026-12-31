@@ -13,6 +13,7 @@ from arkheaven.bots.service import find_public_bot
 from arkheaven.bots.settings import BotSettings
 from arkheaven.channels.sessions import CurrentSession, create_token
 from arkheaven.core.db import tenant_session
+from arkheaven.leads.service import CONSENT_TEXT, NewLead, save_lead
 from arkheaven.runtime.service import Reply, check_live, list_messages, open_reply
 from arkheaven.runtime.sse import stream
 
@@ -24,6 +25,7 @@ class PublicBot(BaseModel):
     welcome_message: str
     colour: str
     allowed_domains: list[str]
+    consent_text: str = CONSENT_TEXT
 
 
 class NewSession(BaseModel):
@@ -101,3 +103,14 @@ async def send_message(
     async with aclosing(stream(reply)) as events:
         async for event in events:
             yield event
+
+
+@router.post("/leads", status_code=204)
+async def leave_details(body: NewLead, visitor: CurrentSession, request: Request) -> None:
+    tenant_id, bot_id = await find_public_bot(visitor.bot)
+    assert request.client  # see visitor_reply
+    async with tenant_session(tenant_id) as session:
+        await check_live(session, bot_id)
+        await save_lead(
+            session, tenant_id, bot_id, visitor.conversation_id, request.client.host, body
+        )

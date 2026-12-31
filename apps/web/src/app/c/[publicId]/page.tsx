@@ -46,6 +46,7 @@ export default async function ChatPage({ params, searchParams }: PageProps<"/c/[
           publicId={publicId}
           channel={channel}
           welcomeMessage={bot.welcome_message}
+          consentText={bot.consent_text}
         />
       </main>
     </div>

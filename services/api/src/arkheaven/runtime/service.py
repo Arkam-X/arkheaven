@@ -51,6 +51,16 @@ class BotNotLive(AppError):
         super().__init__("This assistant is not available right now")
 
 
+class CannotReply(AppError):
+    """What visitors hear when a live bot has no AI key to use."""
+
+    status = 503
+    code = "cannot_reply"
+
+    def __init__(self) -> None:
+        super().__init__("This assistant cannot reply right now")
+
+
 class Suspended(AppError):
     status = 403
     code = "suspended"
@@ -125,11 +135,11 @@ async def open_reply(
                 senders or {},
                 client_id,
             )
-    except (KeyNeeded, TrialPaused, Suspended):
+    except (KeyNeeded, TrialPaused):
         # Only the owner can do something about these, so visitors do not hear the reason.
         if channel == "test":
             raise
-        raise BotNotLive from None
+        raise CannotReply from None
     try:
         yield reply
     finally:

@@ -140,6 +140,7 @@ For each message:
 
 ### 4.7 `leads`
 - The contact form is a real form in the chat, not details gathered by the model.
+- It appears when the bot cannot answer from its knowledge, when a reply fails, and when a limit or a missing AI key stops a live bot from replying.
 - Fields: name, phone or email, message, and an unticked consent box with a plain notice of purpose.
 - Submitting saves the lead with its consent text and time, then emails the owner. A failed email is retried and never loses the lead.
 - Owners can view, export as CSV and delete leads.
