@@ -53,7 +53,7 @@ async def main(model: Model, key: str) -> None:
     chosen += follow_ups[::2]
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text("", encoding="utf-8")
-    declined = answered = cited = failed = tokens = right_script = bad_links = 0
+    declined = answered = cited = failed = tokens = right_script = bad_links = with_link = 0
 
     for path in sorted((HERE / "corpus").glob("*.md")):
         title, content = path.read_text(encoding="utf-8").split("\n", 1)
@@ -66,7 +66,10 @@ async def main(model: Model, key: str) -> None:
                 reply, headings, form = "", [], False
                 history = []
                 if "previous" in q:
+                    # Small models tend to repeat an earlier "Sorry", even when they now know.
                     history = [
+                        {"role": "user", "content": q["question"]},
+                        {"role": "assistant", "content": "Sorry, I don't have details about that."},
                         {"role": "user", "content": q["previous"]},
                         {"role": "assistant", "content": "Yes."},
                     ]
@@ -90,6 +93,7 @@ async def main(model: Model, key: str) -> None:
                     continue
                 right_script += is_hindi(reply) == is_hindi(q["question"])
                 links = re.findall(r"(?:https?://|www\.)[^\s)\]>]+", reply)
+                with_link += bool(links)
                 bad_links += any(link.rstrip(".,") != PAGE for link in links)
                 if q["expected"]:
                     answered += not form
@@ -109,6 +113,7 @@ async def main(model: Model, key: str) -> None:
     show(f"  can answer: replied without the form {answered}/{answerable}")
     show(f"  can answer: cited the right source {cited}/{answerable}")
     show(f"  replied in the script of the question {right_script}/{len(chosen)}")
+    show(f"  added a link {with_link}/{len(chosen)} (few need one)")
     show(f"  made up a link {bad_links}/{len(chosen)} (target 0)")
     show(f"  failed: {failed}, tokens used: {tokens}")
 

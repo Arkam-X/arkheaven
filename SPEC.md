@@ -136,7 +136,7 @@ For each message:
 - Prompt history: the latest 10 messages.
 - If the knowledge does not support an answer, the bot says so and offers the contact form.
 - The bot replies in the visitor's language and script.
-- The bot can link to pages the owner imported, and to no others.
+- When the information does not say how to do something, the bot links to the imported page about it. It never links anywhere else.
 - No database connection is held open while waiting for the model.
 
 ### 4.7 `leads`
